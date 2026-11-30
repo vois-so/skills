@@ -33,7 +33,7 @@ If there is no `data.reason` in this list, the `code` sets the exit code.
 | `code` | Exit code | Meaning |
 |---|---|---|
 | -32002 | 4 | Not found. `data.resource` gives the item. In 2.6.3 and after, a project or script ID that is not in the database in `project get`, `project update` or `script get` also gives this code. |
-| -32003 | 5 | The generation fails. In 2.6.4 and after, on Expressive, Fast, Multilingual and Craft, Vois Studio tries a part of a line again when it is not clean. It tries a maximum of two times. If the part fails again, the message gives the number of the sentence. An example is "Vois Studio could not make clean audio for sentence 3 of this line. Change the words in that sentence." Change the words in that sentence, then generate the line again. |
+| -32003 | 5 | The generation fails. |
 | -32004 | 6 | The export fails. In 2.6.3 and after, a command that writes audio to a file can stop with this code after the user restores a backup. The message tells you to validate the license again. Tell the user to open Vois Studio, or to use `license status` while the computer is online. Then do the command again. `tts batch-file` stops with exit code 5 in this condition. |
 | -32005 | 7 | A license is necessary. `data.feature` gives the function, for example `cli`, `cli_subscription` or `voice_design`. |
 | -32006 | 8 | The quota is full. |
@@ -58,15 +58,29 @@ In Vois Studio 2.6.4 and after, vois-cli also refuses a different name of a data
 - A bind mount of a data folder, and the `/System/Volumes/Data/...` name of a data folder on macOS.
 - A path through a link that is two or more folders below a data folder. This also applies to `--output-dir` of `tts batch-file`.
 
-The error and the exit codes are the same as above. In 2.6.4 and after, vois-cli sends a link in a path as you write it. A `..` directly after a link to a different folder stops the command with `-32602`. The message is "'output' must not contain '..'. Give the full path." Write the full path with no `..`.
+The error and the exit codes are the same as above. In 2.6.4 and after, vois-cli sends a link in a path as you write it. A `..` directly after a link can stop the command with `-32602`. This occurs when the folder above the link target is not the folder above the link. The message is "'output' must not contain '..'. Give the full path." Write the full path with no `..`.
 
-In Vois Studio 2.6.4 and after, the system can refuse access to the folder of an output path. Then the message tells the user what to do. On macOS, this occurs, for example, with Desktop or Documents before the user gives access to Vois Studio.
+In Vois Studio 2.6.4 and after, the system can refuse access to an output folder that is there. Then the message tells the user what to do. On macOS, this occurs, for example, with Desktop or Documents before the user gives access to Vois Studio.
 
 - On macOS, the message is "Vois Studio cannot write to this folder. Select a different folder, or give access to this folder in System Settings > Privacy & Security > Files and Folders."
 - On Windows, the message is "Vois Studio cannot write to this folder. Select a different folder."
-- This applies to `--output` of `tts generate`, `tts silence`, `tts batch-file`, `export audio`, `export mp3`, `export with-profile`, `rss generate` and `pronunciation export`.
+- This applies to `--output` of `tts generate`, `tts silence`, `export audio`, `export mp3`, `export with-profile`, `rss generate` and `pronunciation export`.
+- It also applies to `--output-dir` of `tts batch-file`. `tts batch-file` refuses each line and stops with exit code 5.
 - The error code and the exit code do not change. Before 2.6.4, the message told you to select the folder in a dialog, or showed only the system error, for example "Permission denied".
 - Tell the user to give Vois Studio access to the folder, or use a different folder. Do not try the same path again before the user corrects the problem.
+
+In Vois Studio 2.6.4, Vois Studio sometimes must make a folder of the path. If the system refuses access, the error is `-32603` "Failed to create output directory: ..." with exit code 1.
+
+## Audio that is not clean
+
+As before, Vois Studio makes a part of a line again when its audio is not clean. In Vois Studio 2.6.4 and after, if the new audio is also not clean, Vois Studio tries again. It tries the part a maximum of two more times, each time with a different seed. This occurs on Expressive, Fast, Multilingual and Craft, and on Omni when you give `--seed`. Sonic does not try again.
+
+If the part is not clean at the end, `tts generate` stops with the code `-32603` and exit code 1. There is no `data.reason`.
+
+- For a line with more than one sentence, the message is, for example, "TTS generation failed: Vois Studio could not make clean audio for sentence 3 of this line. Change the words in that sentence."
+- For a line with one sentence, the message is "TTS generation failed: Part of this line couldn't be generated cleanly. Try rewording it."
+
+Tell the user to change the words in that sentence, or in the line if it has one sentence. Then generate the line again. Do not try the same text again without a change.
 
 ## Storage codes
 
