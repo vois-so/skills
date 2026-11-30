@@ -40,7 +40,7 @@ If there is no `data.reason` in this list, the `code` sets the exit code.
 | -32007 | 10 | The Sonic queue is full. |
 | -32008 | 11 | Not sufficient memory. |
 | -32009 | 7 | A `speak` session tried to get a file. `speak` only plays the voice. |
-| -32602 | 1 | A parameter is not correct. Read the message. In 2.6.3 and after, an output path in a data folder of Vois Studio also gives this code. Refer to "Output paths" below. |
+| -32602 | 1 | A parameter is not correct. Read the message. In 2.6.3 and after, an output path in a data folder of Vois Studio also gives this code. In 2.6.4 and after, a different name of a data folder also gives this code. Refer to "Output paths" below. |
 | Other | 1 | General error. Read the message. |
 
 ## Output paths
@@ -51,6 +51,38 @@ In Vois Studio 2.6.3 and after, vois-cli does not write a file in a data folder 
 - `tts batch-file` refuses each line and stops with exit code 5.
 - Vois Studio does not write the file and does not make a folder.
 - Do not try the same path again. Use an absolute path in a folder of the user, for example `/Users/me/audio/`.
+
+In Vois Studio 2.6.4 and after, vois-cli also refuses a different name of a data folder:
+
+- A network share or a mapped drive of a data folder, for example `\\localhost\C$\...` on Windows.
+- A bind mount of a data folder, and the `/System/Volumes/Data/...` name of a data folder on macOS.
+- A path through a link that is two or more folders below a data folder. This also applies to `--output-dir` of `tts batch-file`.
+
+The error and the exit codes are the same as above. In 2.6.4 and after, vois-cli sends a link in a path as you write it. A `..` directly after a link can stop the command with `-32602`. This occurs when the folder above the link target is not the folder above the link. The message is "'output' must not contain '..'. Give the full path." Write the full path with no `..`.
+
+In Vois Studio 2.6.4 and after, the system can refuse access to an output folder that is there. Then the message tells the user what to do. On macOS, this occurs, for example, with Desktop or Documents before the user gives access to Vois Studio.
+
+- On macOS, the message is "Vois Studio cannot write to this folder. Select a different folder, or give access to this folder in System Settings > Privacy & Security > Files and Folders."
+- On Windows, the message is "Vois Studio cannot write to this folder. Select a different folder."
+- This applies to `--output` of `tts generate`, `tts silence`, `export audio`, `export mp3`, `export with-profile`, `rss generate` and `pronunciation export`.
+- It also applies to `--output-dir` of `tts batch-file`. `tts batch-file` refuses each line and stops with exit code 5.
+- The error code and the exit code do not change. Before 2.6.4, the message told you to select the folder in a dialog, or showed only the system error, for example "Permission denied".
+- Tell the user to give Vois Studio access to the folder, or use a different folder. Do not try the same path again before the user corrects the problem.
+
+## Audio that is not clean
+
+As before, Vois Studio makes a part of a line again when its audio is not clean. In Vois Studio 2.6.4 and after, if the new audio is also not clean, Vois Studio tries again. It tries the part a maximum of two more times, each time with a different seed. This occurs on Expressive, Fast, Multilingual and Craft, and on Omni when you give `--seed`. Sonic does not try again.
+
+If the part is not clean at the end, `tts generate` can stop with one of these two messages. Each has the code `-32603`, exit code 1 and no `data.reason`:
+
+- "TTS generation failed: Vois Studio could not make clean audio for sentence 3 of this line. Change the words in that sentence." The number shows the sentence.
+- "TTS generation failed: Part of this line couldn't be generated cleanly. Try rewording it."
+
+The number of sentences in the line does not tell you which message comes. A line with one long sentence can also give "sentence 1".
+
+Tell the user to change the words in the sentence that the message gives, or in the line. Then generate the line again. Do not try the same text again without a change.
+
+If the last audio is almost silent, the error has `data.reason: "near_silent"` and exit code 5, as before. Refer to "Values of `data.reason`" above.
 
 ## Storage codes
 
