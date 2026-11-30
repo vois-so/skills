@@ -1,7 +1,7 @@
 # vois-cli commands
 
 This file gives the flags of the commands that the vois-cli skill uses.
-The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.6.3. A flag that is only in 2.6.3 and after shows "2.6.3+".
+The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.6.4. A flag that is only in 2.6.3 and after shows "2.6.3+". Vois Studio 2.6.4 adds no flags.
 If a flag is not in this file, look at `--help` before you use it.
 
 All commands accept `--format human`, `--format json` or `--format quiet` (or `-f`).

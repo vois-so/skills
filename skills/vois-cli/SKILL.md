@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio 2.6.2+ on an Apple Silicon Mac or Windows, vois-cli (Vois Studio installs it), and optionally ffprobe or Node.js 18+ to examine the output files.
 metadata:
   author: vois-so
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Vois CLI
@@ -18,7 +18,7 @@ Vois Studio must be open on the same computer, with the same user account.
 
 1. Use `status --format json` before each new task. Do the step that `next_action` gives.
 2. Use vois-cli on the computer that has Vois Studio open, as the same user account of the computer. A cloud agent cannot connect to it.
-3. Use an absolute path for each input file and each output file. Vois Studio opens the files in its own process. In Vois Studio 2.6.3 and after, an output path in a data folder of Vois Studio stops the command with exit code 1. Write the output to a folder of the user.
+3. Use an absolute path for each input file and each output file. Vois Studio opens the files in its own process. In Vois Studio 2.6.3 and after, an output path in a data folder of Vois Studio stops the command with exit code 1. In 2.6.4 and after, a different name of a data folder also stops it, for example a network share, a mapped drive or a link. Write the output to a folder of the user.
 4. Add `--format json` when you must read the result. The result goes to stdout. An error object goes to stderr.
 5. Use only the voice IDs that `voice list` gives. Do not make an ID from a voice name.
 6. Get approval from the user before a command that changes data in Vois Studio. The list is in [Commands that change data](#commands-that-change-data).
@@ -46,6 +46,7 @@ Do not change PATH. Do not make an alias or a symbolic link.
 ```
 
 If Vois Studio is in a different folder on Windows, get the folder name from the user.
+In Vois Studio 2.6.4 and after, vois-cli and `service start` operate on Windows when the computer does not have the Microsoft Visual C++ runtime.
 In the commands below, `vois-cli` is the full path. Put the full path in each command.
 
 ## Step 2: Read the status
@@ -61,7 +62,7 @@ This command starts Vois Studio with no window.
 | Field | What it shows |
 |---|---|
 | `status` | `running` when Vois Studio answers. |
-| `version` | The version of Vois Studio. This skill agrees with 2.6.2 and 2.6.3. Some flags and exit codes are only in 2.6.3 and after. The text tells you which. |
+| `version` | The version of Vois Studio. This skill agrees with 2.6.2, 2.6.3 and 2.6.4. Some flags and exit codes are only in 2.6.3 and after, and some messages are only in 2.6.4 and after. The text tells you which. |
 | `cli_access_enabled` | `true` when this plan can use the CLI. |
 | `access_mode` | `subscription` for a paid plan. `payg` for Free with export credits. |
 | `plan_code`, `entitlement_tier` | The plan. Use these values, not your memory of the plans. |
@@ -107,6 +108,7 @@ Without `--engine`, Vois Studio selects the engine from the Expressive preset, t
 | Craft | `craft` | 10 languages | Library, cloned and designed voices | `--instruct` in plain words | Pro |
 
 - If an engine cannot speak the language, Vois Studio stops the task. It does not use a different engine.
+- Fast speaks only English, German, Spanish, Italian and Portuguese. In Vois Studio 2.6.4 and after, when Fast is the selected engine of the app, `script generate` stops for a different language before it generates a line. The message is "Fast does not support this language. Choose Multilingual or Omni for other languages." and the exit code is 1. Before 2.6.4, Fast spoke the text as English.
 - Only Omni and Craft use `--instruct`. Write it in plain words, in less than 2,000 characters, with no brackets and no parentheses.
 - Only Expressive plays reaction tags. The other engines remove them.
 - `model list --format json` shows each engine, if it is installed, and if it is `available` on this plan.
@@ -295,7 +297,7 @@ You must give `--follow` and `--play`. For a Sonic file, use `tts generate --eng
 
 ## More information
 
-- [commands](references/commands.md): the flags of each command that this skill uses, from `--help` of version 2.6.3.
+- [commands](references/commands.md): the flags of each command that this skill uses, from `--help` of version 2.6.4.
 - [engines](references/engines.md): languages, tags, direction, and the rules for engines and voices.
 - [scripts](references/scripts.md): script format, speakers, pauses and clean-up.
 - [errors](references/errors.md): `data.reason` values, export credit recovery and timeouts.
