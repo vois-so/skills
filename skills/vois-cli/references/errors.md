@@ -69,18 +69,20 @@ In Vois Studio 2.6.4 and after, the system can refuse access to an output folder
 - The error code and the exit code do not change. Before 2.6.4, the message told you to select the folder in a dialog, or showed only the system error, for example "Permission denied".
 - Tell the user to give Vois Studio access to the folder, or use a different folder. Do not try the same path again before the user corrects the problem.
 
-In Vois Studio 2.6.4, Vois Studio sometimes must make a folder of the path. If the system refuses access, the error is `-32603` "Failed to create output directory: ..." with exit code 1.
-
 ## Audio that is not clean
 
 As before, Vois Studio makes a part of a line again when its audio is not clean. In Vois Studio 2.6.4 and after, if the new audio is also not clean, Vois Studio tries again. It tries the part a maximum of two more times, each time with a different seed. This occurs on Expressive, Fast, Multilingual and Craft, and on Omni when you give `--seed`. Sonic does not try again.
 
-If the part is not clean at the end, `tts generate` stops with the code `-32603` and exit code 1. There is no `data.reason`.
+If the part is not clean at the end, `tts generate` can stop with one of these two messages. Each has the code `-32603`, exit code 1 and no `data.reason`:
 
-- For a line with more than one sentence, the message is, for example, "TTS generation failed: Vois Studio could not make clean audio for sentence 3 of this line. Change the words in that sentence."
-- For a line with one sentence, the message is "TTS generation failed: Part of this line couldn't be generated cleanly. Try rewording it."
+- "TTS generation failed: Vois Studio could not make clean audio for sentence 3 of this line. Change the words in that sentence." The number shows the sentence.
+- "TTS generation failed: Part of this line couldn't be generated cleanly. Try rewording it."
 
-Tell the user to change the words in that sentence, or in the line if it has one sentence. Then generate the line again. Do not try the same text again without a change.
+The number of sentences in the line does not tell you which message comes. A line with one long sentence can also give "sentence 1".
+
+Tell the user to change the words in the sentence that the message gives, or in the line. Then generate the line again. Do not try the same text again without a change.
+
+If the last audio is almost silent, the error has `data.reason: "near_silent"` and exit code 5, as before. Refer to "Values of `data.reason`" above.
 
 ## Storage codes
 
