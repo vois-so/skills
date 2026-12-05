@@ -15,8 +15,8 @@ The `vois-cli` skill (0.2.2) agrees with Vois Studio 2.6.5. See the [Vois Studio
 - While a deactivation is not complete, the text output of `license status` does not show "No license activated". The JSON output does not change.
 - `speaker create --color` has no default value. Without `--color`, a stored speaker keeps its color, and a new speaker gets indigo. If the script has a speaker with the same name, `speaker create` changes that speaker and does not add a second speaker.
 - An output path that has a file where a folder must be gives `-32602` and exit code 1. If Vois Studio cannot make an output folder because the system does not give permission, the message tells the user to select a different folder. For `tts generate` and the export commands that write audio, the exit code is 6. For `rss generate` and `pronunciation export`, it is 1. `tts batch-file` stops with exit code 5 for the lines that fail, as before.
-- The pricing links in the changed skills have the tags of this repository.
-- The other changed skills are ad-voiceover, audiobook-chapters, clone-with-consent, explainer-voiceover, faceless-short, game-barks, hyperframes-voiceover, localize-audio, podcast-episode and remotion-voiceover. The plugin is 0.2.2.
+- The pricing links in the changed skills, and in direct-a-voice, fix-pronunciation and write-for-voice, have the tags of this repository.
+- The other changed skills are ad-voiceover, audiobook-chapters, clone-with-consent, direct-a-voice, explainer-voiceover, faceless-short, fix-pronunciation, game-barks, hyperframes-voiceover, localize-audio, podcast-episode, remotion-voiceover and write-for-voice. The plugin is 0.2.2.
 
 ## 0.2.1
 

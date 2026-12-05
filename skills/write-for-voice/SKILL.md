@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+ for the script check.
 metadata:
   author: vois-so
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Write for voice
@@ -46,7 +46,7 @@ Read `entitlement_tier` and `credit_balance`. They tell you which plan applies.
 | Free with export credits | All steps. Each test file uses one credit. |
 | Free without credits | Steps 1 to 7. For step 8, use `vois-cli speak --follow --play` to hear the script with a Sonic voice. It does not save a file. |
 
-Do not buy a plan or credits for the user. Show the `purchase_url` from `vois-cli status --format json` (or https://vois.so/pricing). Then wait for the user.
+Do not buy a plan or credits for the user. Show the `purchase_url` from `vois-cli status --format json` (or https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss). Then wait for the user.
 
 ## Step 1. Select the engine first
 

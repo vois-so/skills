@@ -58,7 +58,7 @@ if (status.next_action !== "ready") {
   const license = status.next_action === "register" ? vois(["license", "status"]) : null;
   const held = license?.code === 0 && ["validation_unavailable", "verification_required"].includes(license.json?.access);
   const sell = ["buy_credits_or_subscribe", "upgrade_plan"].includes(status.next_action);
-  const link = status.purchase_url || (sell ? "https://vois.so/pricing" : "");
+  const link = status.purchase_url || (sell ? "https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss" : "");
   const help = held && license.json.message
     ? `${license.json.message} Do not tell the user to get a license, and do not show a purchase page.`
     : {
