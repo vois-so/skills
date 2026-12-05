@@ -48,9 +48,27 @@ if (parsed.errors.length) fail(`The script has errors:\n${parsed.errors.join("\n
 const voisScript = join(outDir, "script.vois.txt");
 writeFileSync(voisScript, parsed.voisText);
 
-// 2. Make sure that Vois Studio is ready.
+// 2. Make sure that Vois Studio is ready. connect_and_retry is a paid plan that Vois Studio
+// cannot examine online, and it has no purchase_url: do not send that user to a purchase page.
+// Its message tells the user to connect to the internet.
+// For register, "license status" can give the cause, for example a deactivation that is not
+// complete. Then do not tell the user to get a license.
 const status = voisOk(["status"], "status").json;
-if (status.next_action !== "ready") fail(`Vois Studio is not ready: next_action=${status.next_action}. ${status.message || ""} Purchase page: ${status.purchase_url || "https://vois.so/pricing"}`, 7);
+if (status.next_action !== "ready") {
+  const license = status.next_action === "register" ? vois(["license", "status"]) : null;
+  const held = license?.code === 0 && ["validation_unavailable", "verification_required"].includes(license.json?.access);
+  const sell = ["buy_credits_or_subscribe", "upgrade_plan"].includes(status.next_action);
+  const link = status.purchase_url || (sell ? "https://vois.so/pricing" : "");
+  const help = held && license.json.message
+    ? `${license.json.message} Do not tell the user to get a license, and do not show a purchase page.`
+    : {
+      connect_and_retry: status.message
+        ? "Do not show a purchase page."
+        : "Tell the user to connect the computer to the internet, then run the command again. Do not show a purchase page.",
+      contact_support: "Tell the user to send an email to support@vois.so. Do not show a purchase page.",
+    }[status.next_action] || (link ? `Purchase page: ${link}` : "");
+  fail([`Vois Studio is not ready: next_action=${status.next_action}.`, status.message, help].filter(Boolean).join(" "), 7);
+}
 
 // 3. Find or make the project.
 if (!receipt.project_id) {

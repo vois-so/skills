@@ -31,7 +31,7 @@ const EXIT_HELP = {
   4: "Not found (voice, script or file). Check the ID with: vois-cli voice list --format json",
   5: "Generation failed. Try the line again; if it fails again, change the text or the voice.",
   6: "Export failed.",
-  7: "Your plan does not include this. Run: vois-cli status --format json and show purchase_url to the user.",
+  7: "Your plan does not include this. Run: vois-cli status --format json and show purchase_url to the user. If next_action is connect_and_retry (data.reason plan_unconfirmed), do not show a purchase page. Show the message of status to the user. It tells the user to connect to the internet. If there is no message, tell the user to connect to the internet, then try again. If next_action is register, use: vois-cli license status --format json. If its access is validation_unavailable or verification_required, show its message, not a purchase page.",
   8: "Quota exceeded.",
   9: "Timeout. Vois Studio did not answer in time.",
   10: "Sonic queue full. Wait a few seconds and try again.",
