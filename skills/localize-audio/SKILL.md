@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, ffmpeg and ffprobe, and Node.js 18+.
 metadata:
   author: vois-so
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Localize audio
@@ -32,7 +32,7 @@ VOIS="/Applications/Vois.app/Contents/MacOS/vois-cli"
 "$VOIS" status --format json
 ```
 
-If `next_action` is not `ready`, show `purchase_url` to the user (if it is empty, show https://vois.so/pricing) and stop. Do not buy anything. Exit code 2 tells you that Vois Studio is not open. Tell the user to open it, or use `"$VOIS" service start`.
+If `next_action` is `connect_and_retry`, the user has a paid plan that Vois Studio cannot examine online. Show the `message` from `status` to the user. It tells the user to connect to the internet, then try again. Do not show a purchase link. If `next_action` is `register`, use `"$VOIS" license status --format json` first. If its `message` is not empty, show that message, do not show a purchase link, and stop. An example is a deactivation that is not complete. If `next_action` is a different value that is not `ready`, show `purchase_url` to the user (if it is empty, show https://vois.so/pricing) and stop. Do not buy anything. Exit code 2 tells you that Vois Studio is not open. Tell the user to open it, or use `"$VOIS" service start`.
 
 Plan facts: the CLI needs Pro, Subscriber, or AppSumo Lifetime Tier 2 or 3. Omni, Craft and Voice Design are only on Pro. Free is for non-commercial use only.
 

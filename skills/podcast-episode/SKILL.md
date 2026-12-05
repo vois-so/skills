@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, ffmpeg and ffprobe, and Node.js 18+.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Podcast episode
@@ -36,8 +36,8 @@ VOIS="/Applications/Vois.app/Contents/MacOS/vois-cli"
 | --- | --- |
 | `ready` | Continue with step 2. |
 | `buy_credits_or_subscribe` or `upgrade_plan` | Show `purchase_url` to the user (if it is empty, show https://vois.so/pricing). Stop and wait. Do not buy anything. |
-| `register` | Tell the user to do the registration in Vois Studio, or to use `vois-cli license activate`. Stop. |
-| `connect_and_retry` | Tell the user to connect to the internet. Then do the status command again. |
+| `register` | First use `"$VOIS" license status --format json`. If its `message` is not empty, show that message and stop. An example is a deactivation that is not complete. If not, tell the user to do the registration in Vois Studio, or to use `vois-cli license activate`. Stop. |
+| `connect_and_retry` | Show the `message` from `status` to the user. It tells the user to connect to the internet. Then do the status command again. Do not show a purchase link. |
 
 Exit code 2 tells you that Vois Studio is not open. Tell the user to open it, or use `"$VOIS" service start`.
 

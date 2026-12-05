@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and a Remotion 4 project.
 metadata:
   author: vois-so
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Remotion voiceover with Vois Studio
@@ -42,7 +42,7 @@ VOIS="/Applications/Vois.app/Contents/MacOS/vois-cli"
 "$VOIS" status --format json
 ```
 
-Read `cli_access_enabled` and `next_action`. If `cli_access_enabled` is `false`, show `purchase_url` to the user and stop. The fallback link is https://vois.so/pricing.
+Read `cli_access_enabled` and `next_action`. If `cli_access_enabled` is `false`, stop. If `next_action` is `connect_and_retry`, the user has a paid plan that Vois Studio cannot examine online. Show the `message` from `status` to the user. It tells the user to connect to the internet, then try again. Do not show a purchase link. If `next_action` is `register`, use `"$VOIS" license status --format json` first. If its `message` is not empty, show that message, do not show a purchase link, and stop. An example is a deactivation that is not complete. For a different `next_action`, show `purchase_url` to the user. The fallback link is https://vois.so/pricing.
 
 ## Inputs
 

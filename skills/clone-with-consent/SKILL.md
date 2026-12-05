@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and ffmpeg and ffprobe for the sample check.
 metadata:
   author: vois-so
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Clone with consent
@@ -47,7 +47,9 @@ Read `plan_code` and `next_action`:
 
 - Only a paid plan can clone voices: Pro, or Subscriber. Free cannot clone voices.
 - On AppSumo Lifetime, the clone command tells you if your tier can clone voices. Exit code 7 tells you that it cannot.
-- If `next_action` is not `ready`, show `purchase_url` to the user (if it is empty, show https://vois.so/pricing) and stop. Do not buy anything.
+- If `next_action` is `connect_and_retry`, the user has a paid plan that Vois Studio cannot examine online. Show the `message` from `status` to the user. It tells the user to connect to the internet, then try again. Do not show a purchase link.
+- If `next_action` is `register`, use `"$VOIS" license status --format json` first. If its `message` is not empty, show that message, do not show a purchase link, and stop. An example is a deactivation that is not complete.
+- If `next_action` is a different value that is not `ready`, show `purchase_url` to the user (if it is empty, show https://vois.so/pricing) and stop. Do not buy anything.
 - For commercial use of the cloned voice, the user must have Pro or AppSumo Lifetime Tier 3. Free is for non-commercial use only.
 
 ## Step 2: Make the consent record
