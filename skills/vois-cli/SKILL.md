@@ -68,13 +68,13 @@ This command starts Vois Studio with no window.
 | `plan_code`, `entitlement_tier` | The plan. Use these values, not your memory of the plans. |
 | `credit_balance` | The export credits on Free. It is always 0 on a paid plan. |
 | `next_action` | The next step. See the table below. |
-| `purchase_url` | The page to show the user. It is empty for `connect_and_retry`: then show no link. For a different `next_action`, if it is empty, use https://vois.so/pricing. |
+| `purchase_url` | The page to show the user. It is empty for `connect_and_retry`: then show no link. For a different `next_action`, if it is empty, use https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss. |
 | `message` | Text for the user when Vois Studio cannot examine a paid plan online (`connect_and_retry`). Show it as it is. It is empty for other values of `next_action`. |
 
 | `next_action` | Do this |
 |---|---|
 | `ready` | Continue. |
-| `register` | First use `license status --format json`. If its `message` is not empty, Vois Studio has a license that it does not accept at this time. An example is a deactivation that is not complete. Show that message, do not show a purchase link, and stop. If not, there is no license. Tell the user to get a Free license in Vois Studio. Then stop. |
+| `register` | First use `license status --format json`. If its `message` is not empty, Vois Studio has a license that it does not accept at this time. An example is a deactivation that is not complete. Show that message. Do not show a purchase link. Stop. If its `access` is `unregistered`, there is no license. Tell the user to do the registration in Vois Studio (Free is sufficient), or to activate a license key with `license activate`. Then stop. If `license status` fails, show its error. If `license status` gives an error, this does not show that there is no license. |
 | `buy_credits_or_subscribe` | Free with no credits. Only `speak` operates. Show `purchase_url`. Then stop. |
 | `upgrade_plan` | This plan has no CLI, for example AppSumo Lifetime Tier 1. Show `purchase_url`. Then stop. |
 | `connect_and_retry` | Vois Studio cannot examine the paid plan online. Show `message` to the user. It tells the user to connect to the internet. Then use `status` again. |
@@ -250,7 +250,7 @@ vois-cli export with-profile --input "/Users/me/audio/episode.wav" \
 | 4 | Not found | Get the ID again from a list command. |
 | 5 | The generation fails, also for part of a batch | Read the message and `failed_lines`. Generate only those lines again. |
 | 6 | The export fails | Use `status`. Read [errors](references/errors.md) before you try again. |
-| 7 | A license is necessary | Stop. If `data.reason` is `plan_unconfirmed`, show the message to the user. Do not show a purchase link. If there is no `data.reason`, use `status` and do the step for its `next_action`. |
+| 7 | A license is necessary | Stop. Read `data.reason` and `data.feature` of the JSON error. If `data.reason` is `plan_unconfirmed`, show the message to the user. Do not show a purchase link. If `data.feature` is `cli_subscription`, `voice_design` or a different function, the plan does not include this operation. Stop this operation. Show `purchase_url` to the user. Do not do the operation again. If `data.feature` is `cli` or `agent_speech` and there is no `data.reason`, use `status`. Do the step for its `next_action`. |
 | 8 | The quota is full | Stop. Tell the user. |
 | 9 | Timeout | Vois Studio did not answer. Wait, then try one time. |
 | 10 | The Sonic queue is full | Wait a short time, then try again. |
@@ -280,7 +280,7 @@ A delete command stops with exit code 3 if you do not add `--force`. Add `--forc
 
 ## Checkout is for the user only
 
-- Show the `purchase_url` from `status`. If it is empty, show https://vois.so/pricing. For `next_action: connect_and_retry`, show no link. The user has a paid plan, and a purchase does not correct the problem.
+- Show the `purchase_url` from `status`. If it is empty, show https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss. For `next_action: connect_and_retry`, show no link. The user has a paid plan, and a purchase does not correct the problem.
 - Do not select a plan or a credit pack for the user. Do not open or fill in a checkout page.
 - When the user tells you that the checkout is complete, use `vois-cli credits sync --format json` one time.
 - If `credit_balance` stays at 0, do `credits sync` again, a maximum of five times in 30 seconds.
@@ -300,7 +300,7 @@ A license is necessary for `speak`, also on Free. If `speak` cannot start becaus
 
 - No `data.reason`: Vois Studio has no license that it accepts. Use `status` and do the step for its `next_action`.
 - `data.reason: "plan_unconfirmed"` (2.6.5 and after): show the message of the error to the user. It tells the user to connect to the internet. Do not tell the user to get or activate a license, or to buy a plan.
-- Exit code 5 with "N phrase(s) failed: <message>": the license stopped after the session started. Do the same step as for that message at exit code 7.
+- Exit code 5 with "N phrase(s) failed: <message>": a phrase did not play after the session started. A generation or playback problem gives the same text. Do a license step only when the message after "failed:" is a license message from the list above. For a different message, read the message and tell the user.
 
 Refer to "License refusals of `speak`" in [errors](references/errors.md).
 

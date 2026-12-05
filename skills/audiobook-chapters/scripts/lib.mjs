@@ -31,7 +31,7 @@ const EXIT_HELP = {
   4: "Not found (voice, script or file). Check the ID with: vois-cli voice list --format json",
   5: "Generation failed. Try the line again; if it fails again, change the text or the voice.",
   6: "Export failed.",
-  7: "Your plan does not include this. Run: vois-cli status --format json and show purchase_url to the user. If next_action is connect_and_retry (data.reason plan_unconfirmed), do not show a purchase page. Show the message of status to the user. It tells the user to connect to the internet. If there is no message, tell the user to connect to the internet, then try again. If next_action is register, use: vois-cli license status --format json. If its access is validation_unavailable or verification_required, show its message, not a purchase page.",
+  7: "A license or a plan is necessary. Run: vois-cli status --format json. Do the step for its next_action. For connect_and_retry, show the message of status to the user. Do not show a purchase page. For register, run: vois-cli license status --format json. If its message is not empty, show that message. If its access is unregistered, tell the user to register in Vois Studio or to activate a license key. For buy_credits_or_subscribe or upgrade_plan, show purchase_url to the user.",
   8: "Quota exceeded.",
   9: "Timeout. Vois Studio did not answer in time.",
   10: "Sonic queue full. Wait a few seconds and try again.",
@@ -42,7 +42,28 @@ const EXIT_HELP = {
   130: "Cancelled.",
 };
 
-export function exitHelp(code) {
+// The JSON error that vois-cli writes on stderr with --format json, or null.
+function cliError(stderr) {
+  const text = (stderr || "").trim();
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  try {
+    return JSON.parse(text.slice(start)).error || null;
+  } catch {
+    return null;
+  }
+}
+
+// The advice for a vois-cli exit code. For exit 7, the JSON error on stderr gives the cause first.
+export function exitHelp(code, stderr = "") {
+  const error = code === 7 ? cliError(stderr) : null;
+  if (error?.data?.reason === "plan_unconfirmed") {
+    return `Vois Studio cannot examine the paid plan online. Show this message to the user: ${error.message} Do not show a purchase page.`;
+  }
+  const feature = error?.data?.feature;
+  if (feature && feature !== "cli" && feature !== "agent_speech") {
+    return `The plan does not include this function (${feature}). Stop this step. Show purchase_url from "vois-cli status --format json" to the user.`;
+  }
   return EXIT_HELP[code] || `vois-cli exit code ${code}`;
 }
 

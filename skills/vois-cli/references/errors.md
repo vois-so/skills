@@ -81,7 +81,7 @@ In Vois Studio 2.6.4 and after, the system can refuse access to an output folder
 - The error code and the exit code do not change. Before 2.6.4, the message told you to select the folder in a dialog, or showed only the system error, for example "Permission denied".
 - Tell the user to give Vois Studio access to the folder, or use a different folder. Do not try the same path again before the user corrects the problem.
 
-In Vois Studio 2.6.5 and after, two more problems with an output path have their own errors. Before 2.6.5, the two problems gave `-32603` "Failed to create output directory: ..." with exit code 1.
+In Vois Studio 2.6.5 and after, two more problems with an output path have their own errors. Before 2.6.5, the two problems gave `-32603` "Failed to create output directory: ..." with exit code 1. `tts batch-file` is different: it refuses each line that it cannot write and stops with exit code 5, before 2.6.5 and after.
 
 1. A file is where a folder of the path must be. An example is a Finder alias of a folder on macOS.
    - The command stops with exit code 1 and the code `-32602`. The message is "This path has a file where a folder must be. Select a different folder."
@@ -176,7 +176,9 @@ In Vois Studio 2.6.5 and after, `license deactivate` can stop with one of these 
 | "The license server released this device. Vois Studio cannot update the account data on this device. Try again." | The server released the device and Vois Studio removed the license file, but Vois Studio did not change the account data on this device. |
 
 - Show the message to the user. For the message about the internet, tell the user to connect to the internet first.
-- Then do `license deactivate` again. This completes the deactivation. When the server released the device, Vois Studio completes the work on this device and does not connect to the server again.
+- "Nothing changed" tells you that Vois Studio did not save a deactivation. The license stays active, and Vois Studio has no deactivation to complete. If the user wants to deactivate the license, get approval again. Then do `license deactivate` again.
+- For the other four messages, a deactivation is not complete. Tell the user to select "Try again" on the "Deactivation is not complete" screen of Vois Studio. Do not do `license deactivate` again for the user. `license status` can complete the deactivation, and then a different license can be active. Then `license deactivate` removes that license.
+- Before you deactivate the license that is active at this time, use `license status --format json`. Show the license to the user. Get new approval from the user.
 - Until the deactivation is complete, `license status --format json` gives `access: validation_unavailable` and the same message. Show that message. Do not tell the user to get a license or to buy a plan.
 
 ## Generation stops and the cause is not clear

@@ -40,7 +40,7 @@ VOIS="/Applications/Vois.app/Contents/MacOS/vois-cli"
 "$VOIS" status --format json
 ```
 
-If `cli_access_enabled` is `false`, stop. If `next_action` is `connect_and_retry`, the user has a paid plan that Vois Studio cannot examine online. Show the `message` from `status` to the user. It tells the user to connect to the internet, then try again. Do not show a purchase link. If `next_action` is `register`, use `"$VOIS" license status --format json` first. If its `message` is not empty, show that message, do not show a purchase link, and stop. An example is a deactivation that is not complete. For a different `next_action`, show `purchase_url` to the user. The fallback link is https://vois.so/pricing.
+If `cli_access_enabled` is `false`, stop. If `next_action` is `connect_and_retry`, the user has a paid plan that Vois Studio cannot examine online. Show the `message` from `status` to the user. It tells the user to connect to the internet. Then try again. Do not show a purchase link. If `next_action` is `register`, use `"$VOIS" license status --format json` first. If its `message` is not empty, show that message. Do not show a purchase link. Stop. An example is a deactivation that is not complete. If its `access` is `unregistered`, tell the user to do the registration in Vois Studio. Or tell the user to use `vois-cli license activate`. Then stop. If `license status` fails, show its error. Then stop. If `license status` gives an error, this does not show that there is no license. For a different `next_action`, show `purchase_url` to the user. The fallback link is https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss.
 
 ## Inputs
 

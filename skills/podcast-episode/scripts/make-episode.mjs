@@ -27,7 +27,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, join, resolve, extname } from "node:path";
-import { vois, voisOk, run, probe, loudness, parseScript, fail, hms } from "./lib.mjs";
+import { vois, voisOk, exitHelp, run, probe, loudness, parseScript, fail, hms } from "./lib.mjs";
 
 const cfgPath = process.argv[2] && resolve(process.argv[2]);
 if (!cfgPath) fail("Usage: node make-episode.mjs <episode.json>", 3);
@@ -116,12 +116,23 @@ receipt.engine_used = engines;
 if (gen.skipped_locked?.length || gen.skipped_unspoken?.length) console.log(`WARNING skipped segments: locked ${JSON.stringify(gen.skipped_locked)}, unspoken ${JSON.stringify(gen.skipped_unspoken)}`);
 console.log(`Generated ${gen.segment_count} segments, ${gen.total_duration_secs.toFixed(1)} s, engine ${engines.join(", ")}`);
 
-// 7. Compile the lines into one WAV (48 kHz stereo). Quiet output gives the full path.
-const compiledPath = voisOk(["export", "compile-script", "--script", sid], "export compile-script", { format: "quiet" }).stdout.trim();
-if (!compiledPath || !existsSync(compiledPath)) fail(`compile-script did not give a file path: "${compiledPath}"`);
-receipt.compiled_app_path = compiledPath;
-const compiled = join(outDir, "compiled.wav");
-copyFileSync(compiledPath, compiled);
+// 7. Put the lines together into one WAV (48 kHz stereo). JSON output keeps the JSON error on stderr, so
+// a refusal of the plan gets the correct help. --output (Vois Studio 2.6.3 and after) writes a copy
+// to this folder. A vois-cli before 2.6.3 does not know --output: then use quiet output, which gives
+// the full path of the file in the app.
+const compiled = resolve(outDir, "compiled.wav");
+const comp = vois(["export", "compile-script", "--script", sid, "--output", compiled]);
+if (comp.code === 0) {
+  receipt.compiled_app_path = comp.json?.output || compiled;
+} else if (/unexpected argument|unrecognized|unknown/i.test(comp.stderr) && /--output/.test(comp.stderr)) {
+  const compiledPath = voisOk(["export", "compile-script", "--script", sid], "export compile-script", { format: "quiet" }).stdout.trim();
+  if (!compiledPath || !existsSync(compiledPath)) fail(`compile-script did not give a file path: "${compiledPath}"`);
+  receipt.compiled_app_path = compiledPath;
+  copyFileSync(compiledPath, compiled);
+} else {
+  fail(`export compile-script failed (exit ${comp.code}): ${exitHelp(comp.code, comp.stderr)}\n${(comp.stderr || comp.stdout).trim()}`, comp.code);
+}
+if (!existsSync(compiled)) fail(`compile-script did not write ${compiled}`);
 
 // 8. Optional intro and outro music around the voices.
 let master = compiled;

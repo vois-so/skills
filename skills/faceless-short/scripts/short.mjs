@@ -25,7 +25,7 @@
 import { existsSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
-  ADVICE, VoisError, analyseSpeech, countWords, creditGate, findCli, fingerprint, joinWavs, log, main,
+  ADVICE, VoisError, cliFailure, analyseSpeech, countWords, creditGate, findCli, fingerprint, joinWavs, log, main,
   num, parseArgs, preflight, readJson, readWav, renderLine, round3, runCli, takeProblem, takesDirection,
   timePhrases, timeWords, toSrt, writeJson,
 } from './vois-voice.mjs';
@@ -219,11 +219,12 @@ main(() => {
   let mastered = null;
   if (a.master) {
     const prof = runCli(cli, ['export', 'profile', '--id', String(a.master)]);
+    if (prof.code === 7) throw cliFailure('export profile', prof);
     if (prof.code !== 0) throw new VoisError(`Unknown profile ${a.master}. See: vois-cli export profiles`, prof.code);
     const ext = { aac: 'm4a', mp3: 'mp3', wav: 'wav', flac: 'flac' }[prof.json?.format] || 'm4a';
     mastered = join(out, `short-${a.master}.${ext}`);
     const r = runCli(cli, ['export', 'with-profile', '--input', track.file, '--output', mastered, '--profile', String(a.master)]);
-    if (r.code !== 0) throw new VoisError(`export with-profile failed with exit ${r.code}: ${r.message}\n  What to do: ${ADVICE[r.code] || 'Read the message.'}`, r.code);
+    if (r.code !== 0) throw cliFailure('export with-profile', r);
   }
 
   writeJson(reportPath, {
