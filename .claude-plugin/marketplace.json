@@ -1,6 +1,6 @@
 {
   "name": "vois",
-  "owner": { "name": "Vois Studio", "url": "https://vois.so" },
+  "owner": { "name": "Vois Studio", "url": "https://vois.so/?utm_source=github&utm_medium=skills&utm_campaign=oss" },
   "metadata": { "description": "Plugins and skills from Vois Studio." },
   "plugins": [
     {

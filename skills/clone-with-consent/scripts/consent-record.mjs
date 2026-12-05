@@ -5,7 +5,7 @@
 // Make, check and keep the consent record of a voice owner, before and after
 // a voice clone in Vois Studio. This is a record template, not legal advice.
 // Read the Vois Studio voice cloning terms:
-// https://vois.so/legal/voice-cloning-terms
+// https://vois.so/legal/voice-cloning-terms?utm_source=github&utm_medium=skills&utm_campaign=oss
 //
 // Usage:
 //   node consent-record.mjs new <dir> --owner "Full Name" [--contact email]
@@ -28,7 +28,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
-const TERMS = "https://vois.so/legal/voice-cloning-terms";
+const TERMS = "https://vois.so/legal/voice-cloning-terms?utm_source=github&utm_medium=skills&utm_campaign=oss";
 
 function fail(msg, code = 1) {
   console.error(`ERROR: ${msg}`);

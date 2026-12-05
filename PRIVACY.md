@@ -19,4 +19,4 @@ Some skills tell the agent to use tools from other companies, for example Remoti
 
 ## Vois Studio
 
-Vois Studio has its own [privacy policy](https://vois.so/legal/privacy).
+Vois Studio has its own [privacy policy](https://vois.so/legal/privacy?utm_source=github&utm_medium=skills&utm_campaign=oss).

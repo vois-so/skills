@@ -57,16 +57,26 @@ const status = voisOk(["status"], "status").json;
 if (status.next_action !== "ready") {
   const license = status.next_action === "register" ? vois(["license", "status"]) : null;
   const held = license?.code === 0 && ["validation_unavailable", "verification_required"].includes(license.json?.access);
+  // Only a "license status" result of "unregistered" shows that the computer has no license.
+  const unregistered = license?.code === 0 && license.json?.access === "unregistered";
   const sell = ["buy_credits_or_subscribe", "upgrade_plan"].includes(status.next_action);
   const link = status.purchase_url || (sell ? "https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss" : "");
-  const help = held && license.json.message
-    ? `${license.json.message} Do not tell the user to get a license, and do not show a purchase page.`
-    : {
+  let help;
+  if (held && license.json.message) {
+    help = `${license.json.message} Do not tell the user to get a license. Do not show a purchase page.`;
+  } else if (status.next_action === "register") {
+    // register comes before the purchase link: vois-cli gives a purchase_url also for register.
+    help = unregistered
+      ? "This computer has no license. Tell the user to do the registration in Vois Studio. Or tell the user to use \"vois-cli license activate\"."
+      : "Tell the user to open Vois Studio. Tell the user to examine the license in Settings > License.";
+  } else {
+    help = {
       connect_and_retry: status.message
         ? "Do not show a purchase page."
-        : "Tell the user to connect the computer to the internet, then run the command again. Do not show a purchase page.",
+        : "Tell the user to connect the computer to the internet. Then run the command again. Do not show a purchase page.",
       contact_support: "Tell the user to send an email to support@vois.so. Do not show a purchase page.",
     }[status.next_action] || (link ? `Purchase page: ${link}` : "");
+  }
   fail([`Vois Studio is not ready: next_action=${status.next_action}.`, status.message, help].filter(Boolean).join(" "), 7);
 }
 
