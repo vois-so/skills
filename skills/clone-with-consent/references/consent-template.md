@@ -2,7 +2,7 @@
 
 `scripts/consent-record.mjs new` makes this record for you. Use this page to understand each field, or to make the record by hand if Node.js is not available.
 
-This template is not legal advice. The laws for voice and personal data are different in each country. Read the Vois Studio voice cloning terms: https://vois.so/legal/voice-cloning-terms
+This template is not legal advice. The laws for voice and personal data are different in each country. Read the Vois Studio voice cloning terms: https://vois.so/legal/voice-cloning-terms?utm_source=github&utm_medium=skills&utm_campaign=oss
 
 ## Fields
 

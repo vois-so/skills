@@ -25,7 +25,7 @@ const EXIT_HELP = {
   4: "Not found. Check the voice, project or script ID.",
   5: "Generation failed. Run the step again; if it fails again, change the line or the voice.",
   6: "Export failed.",
-  7: "Your plan does not include this. Run: vois-cli status --format json and show purchase_url to the user.",
+  7: "A license or a plan is necessary. Run: vois-cli status --format json. Do the step for its next_action. For connect_and_retry, show the message of status to the user. Do not show a purchase page. For register, run: vois-cli license status --format json. If its message is not empty, show that message. If its access is unregistered, tell the user to register in Vois Studio or to activate a license key. For buy_credits_or_subscribe or upgrade_plan, show purchase_url to the user.",
   9: "Timeout. Vois Studio did not answer in time.",
   10: "Sonic queue full. Wait a few seconds and try again.",
   11: "Not enough free memory for the selected engine.",
@@ -33,7 +33,30 @@ const EXIT_HELP = {
   64: "Usage error, unknown language (pass --language), or export shorter than 5 seconds.",
   130: "Cancelled.",
 };
-export const exitHelp = (code) => EXIT_HELP[code] || `vois-cli exit code ${code}`;
+// The JSON error that vois-cli writes on stderr with --format json, or null.
+function cliError(stderr) {
+  const text = (stderr || "").trim();
+  const start = text.indexOf("{");
+  if (start < 0) return null;
+  try {
+    return JSON.parse(text.slice(start)).error || null;
+  } catch {
+    return null;
+  }
+}
+
+// The advice for a vois-cli exit code. For exit 7, the JSON error on stderr gives the cause first.
+export function exitHelp(code, stderr = "") {
+  const error = code === 7 ? cliError(stderr) : null;
+  if (error?.data?.reason === "plan_unconfirmed") {
+    return `Vois Studio cannot examine the paid plan online. Show this message to the user: ${error.message} Do not show a purchase page.`;
+  }
+  const feature = error?.data?.feature;
+  if (feature && feature !== "cli" && feature !== "agent_speech") {
+    return `The plan does not include this function (${feature}). Stop this step. Show purchase_url from "vois-cli status --format json" to the user.`;
+  }
+  return EXIT_HELP[code] || `vois-cli exit code ${code}`;
+}
 
 // Run vois-cli. Returns { code, json, stdout, stderr }.
 export function vois(args, { format = "json" } = {}) {
@@ -50,7 +73,7 @@ export function vois(args, { format = "json" } = {}) {
 // Run vois-cli and stop with a clear message if it fails.
 export function voisOk(args, what, opts) {
   const r = vois(args, opts);
-  if (r.code !== 0) fail(`${what} failed (exit ${r.code}): ${exitHelp(r.code)}\n${(r.stderr || r.stdout).trim()}`, r.code);
+  if (r.code !== 0) fail(`${what} failed (exit ${r.code}): ${exitHelp(r.code, r.stderr)}\n${(r.stderr || r.stdout).trim()}`, r.code);
   return r;
 }
 

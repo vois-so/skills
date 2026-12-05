@@ -73,7 +73,7 @@ function renderBlock(ch, n, block) {
   const r = vois(cmd);
   if (r.code !== 0) {
     const reason = r.json?.error?.data?.reason || r.json?.data?.reason || "";
-    fail(`Chapter ${ch.id} block ${n} failed (exit ${r.code}${reason ? `, ${reason}` : ""}): ${exitHelp(r.code)}\n${(r.stderr || r.stdout).trim()}`, r.code);
+    fail(`Chapter ${ch.id} block ${n} failed (exit ${r.code}${reason ? `, ${reason}` : ""}): ${exitHelp(r.code, r.stderr)}\n${(r.stderr || r.stdout).trim()}`, r.code);
   }
   writeFileSync(meta, JSON.stringify({ key: k, ...settings, engine_used: r.json?.engine_used, duration_secs: r.json?.duration_secs }, null, 2));
   return { wav, skipped: false, seconds: r.json?.duration_secs };
@@ -120,7 +120,7 @@ function exportChapter(ch, wav) {
   let qc;
   for (let attempt = 1; attempt <= 4; attempt++) {
     const r = vois(["export", "audio", "-i", wav, "-o", out, "--audio-format", "mp3", "-b", "192", "--sample-rate", "44100", "--normalize", "--target-lufs", String(target)]);
-    if (r.code !== 0) fail(`Export of chapter ${ch.id} failed (exit ${r.code}): ${exitHelp(r.code)}\n${(r.stderr || r.stdout).trim()}`, r.code);
+    if (r.code !== 0) fail(`Export of chapter ${ch.id} failed (exit ${r.code}): ${exitHelp(r.code, r.stderr)}\n${(r.stderr || r.stdout).trim()}`, r.code);
     qc = checkRetail(out, r.json?.mastering?.output_true_peak_db);
     qc.target_lufs = target;
     qc.export_attempts = attempt;

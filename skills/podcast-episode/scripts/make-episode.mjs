@@ -27,7 +27,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { dirname, join, resolve, extname } from "node:path";
-import { vois, voisOk, run, probe, loudness, parseScript, fail, hms } from "./lib.mjs";
+import { vois, voisOk, exitHelp, run, probe, loudness, parseScript, fail, hms } from "./lib.mjs";
 
 const cfgPath = process.argv[2] && resolve(process.argv[2]);
 if (!cfgPath) fail("Usage: node make-episode.mjs <episode.json>", 3);
@@ -48,9 +48,37 @@ if (parsed.errors.length) fail(`The script has errors:\n${parsed.errors.join("\n
 const voisScript = join(outDir, "script.vois.txt");
 writeFileSync(voisScript, parsed.voisText);
 
-// 2. Make sure that Vois Studio is ready.
+// 2. Make sure that Vois Studio is ready. connect_and_retry is a paid plan that Vois Studio
+// cannot examine online, and it has no purchase_url: do not send that user to a purchase page.
+// Its message tells the user to connect to the internet.
+// For register, "license status" can give the cause, for example a deactivation that is not
+// complete. Then do not tell the user to get a license.
 const status = voisOk(["status"], "status").json;
-if (status.next_action !== "ready") fail(`Vois Studio is not ready: next_action=${status.next_action}. ${status.message || ""} Purchase page: ${status.purchase_url || "https://vois.so/pricing"}`, 7);
+if (status.next_action !== "ready") {
+  const license = status.next_action === "register" ? vois(["license", "status"]) : null;
+  const held = license?.code === 0 && ["validation_unavailable", "verification_required"].includes(license.json?.access);
+  // Only a "license status" result of "unregistered" shows that the computer has no license.
+  const unregistered = license?.code === 0 && license.json?.access === "unregistered";
+  const sell = ["buy_credits_or_subscribe", "upgrade_plan"].includes(status.next_action);
+  const link = status.purchase_url || (sell ? "https://vois.so/pricing?utm_source=github&utm_medium=skills&utm_campaign=oss" : "");
+  let help;
+  if (held && license.json.message) {
+    help = `${license.json.message} Do not tell the user to get a license. Do not show a purchase page.`;
+  } else if (status.next_action === "register") {
+    // register comes before the purchase link: vois-cli gives a purchase_url also for register.
+    help = unregistered
+      ? "This computer has no license. Tell the user to do the registration in Vois Studio. Or tell the user to use \"vois-cli license activate\"."
+      : "Tell the user to open Vois Studio. Tell the user to examine the license in Settings > License.";
+  } else {
+    help = {
+      connect_and_retry: status.message
+        ? "Do not show a purchase page."
+        : "Tell the user to connect the computer to the internet. Then run the command again. Do not show a purchase page.",
+      contact_support: "Tell the user to send an email to support@vois.so. Do not show a purchase page.",
+    }[status.next_action] || (link ? `Purchase page: ${link}` : "");
+  }
+  fail([`Vois Studio is not ready: next_action=${status.next_action}.`, status.message, help].filter(Boolean).join(" "), 7);
+}
 
 // 3. Find or make the project.
 if (!receipt.project_id) {
@@ -98,12 +126,23 @@ receipt.engine_used = engines;
 if (gen.skipped_locked?.length || gen.skipped_unspoken?.length) console.log(`WARNING skipped segments: locked ${JSON.stringify(gen.skipped_locked)}, unspoken ${JSON.stringify(gen.skipped_unspoken)}`);
 console.log(`Generated ${gen.segment_count} segments, ${gen.total_duration_secs.toFixed(1)} s, engine ${engines.join(", ")}`);
 
-// 7. Compile the lines into one WAV (48 kHz stereo). Quiet output gives the full path.
-const compiledPath = voisOk(["export", "compile-script", "--script", sid], "export compile-script", { format: "quiet" }).stdout.trim();
-if (!compiledPath || !existsSync(compiledPath)) fail(`compile-script did not give a file path: "${compiledPath}"`);
-receipt.compiled_app_path = compiledPath;
-const compiled = join(outDir, "compiled.wav");
-copyFileSync(compiledPath, compiled);
+// 7. Put the lines together into one WAV (48 kHz stereo). JSON output keeps the JSON error on stderr, so
+// a refusal of the plan gets the correct help. --output (Vois Studio 2.6.3 and after) writes a copy
+// to this folder. A vois-cli before 2.6.3 does not know --output: then use quiet output, which gives
+// the full path of the file in the app.
+const compiled = resolve(outDir, "compiled.wav");
+const comp = vois(["export", "compile-script", "--script", sid, "--output", compiled]);
+if (comp.code === 0) {
+  receipt.compiled_app_path = comp.json?.output || compiled;
+} else if (/unexpected argument|unrecognized|unknown/i.test(comp.stderr) && /--output/.test(comp.stderr)) {
+  const compiledPath = voisOk(["export", "compile-script", "--script", sid], "export compile-script", { format: "quiet" }).stdout.trim();
+  if (!compiledPath || !existsSync(compiledPath)) fail(`compile-script did not give a file path: "${compiledPath}"`);
+  receipt.compiled_app_path = compiledPath;
+  copyFileSync(compiledPath, compiled);
+} else {
+  fail(`export compile-script failed (exit ${comp.code}): ${exitHelp(comp.code, comp.stderr)}\n${(comp.stderr || comp.stdout).trim()}`, comp.code);
+}
+if (!existsSync(compiled)) fail(`compile-script did not write ${compiled}`);
 
 // 8. Optional intro and outro music around the voices.
 let master = compiled;

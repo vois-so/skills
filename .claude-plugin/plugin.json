@@ -1,11 +1,11 @@
 {
   "name": "vois-skills",
   "displayName": "Vois Studio skills",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Skills that tell an AI agent how to do one audio task with Vois Studio: voiceovers for Remotion and HyperFrames videos, audiobook chapters, podcast episodes, short videos, ads, dubbing and more.",
   "author": {
     "name": "Vois Studio",
-    "url": "https://vois.so"
+    "url": "https://vois.so/?utm_source=github&utm_medium=skills&utm_campaign=oss"
   },
   "homepage": "https://github.com/vois-so/skills",
   "repository": "https://github.com/vois-so/skills",
