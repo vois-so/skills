@@ -1,7 +1,7 @@
 # vois-cli commands
 
 This file gives the flags of the commands that the vois-cli skill uses.
-The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.6.4. A flag that is only in 2.6.3 and after shows "2.6.3+". Vois Studio 2.6.4 adds no flags.
+The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.6.5. A flag that is only in 2.6.3 and after shows "2.6.3+". Vois Studio 2.6.5 changes one flag: `speaker create --color` has no default value.
 If a flag is not in this file, look at `--help` before you use it.
 
 All commands accept `--format human`, `--format json` or `--format quiet` (or `-f`).
@@ -38,9 +38,9 @@ No other flags. The fields are in the skill, Step 2.
 
 | Command | Flags | What it does |
 |---|---|---|
-| `license status` | none | Shows the license and the access. |
+| `license status` | none | Shows the license and the access. In 2.6.5 and after, while a deactivation is not complete, the text output shows only the message of Vois Studio, not "No license activated". The JSON output and the exit codes do not change. |
 | `license activate` | `[KEY]`, `--force` | The user types the key, or gives it on stdin. `--force` removes the key from a different device. In 2.6.3 and after, when the key is active on its maximum number of devices, the error tells you to use `--force`. The exit code does not change. Get approval before you use `--force`. |
-| `license deactivate` | `--yes` (`-y`) | Removes the license from this computer. With `--format json`, `--yes` is necessary. |
+| `license deactivate` | `--yes` (`-y`) | Removes the license from this computer. With `--format json`, `--yes` is necessary. In 2.6.5 and after, the JSON result is `{"deactivated": true, "replacementPreserved": <true or false>}`. `true` tells you that a different license stays active on this computer. Then the text output is "The license server released this device. A different license is active on this machine." If the command fails, it stops with exit code 1. Refer to "Deactivate a license" in [errors](errors.md). |
 | `credits sync` | none | Gets the export credit balance from the server. |
 | `credits reconcile` | `--charge <ID>` | Use it only when `support@vois.so` tells the user to use it. |
 
@@ -123,7 +123,7 @@ The JSON result has `total`, `success`, `failed`, `skipped`, `failed_lines`, `in
 | `script reorder` | `-p`, `--project`, `-o`, `--order <ID,ID,...>` |
 | `script generate` | `-i`, `--id`, `-v`, `--voice` (default voice for a line with no speaker), `-s`, `--speed`, `-l`, `--language`, `--engine <id>` (2.6.3+), `-I`, `--instruct` (2.6.3+) |
 | `script segments` | `-i`, `--id` |
-| `speaker create` | `-s`, `--script`, `-n`, `--name`, `-v`, `--voice` (default `alba`), `-c`, `--color <hex>` (default `#6366f1`) |
+| `speaker create` | `-s`, `--script`, `-n`, `--name`, `-v`, `--voice` (default `alba`), `-c`, `--color <hex>` (2.6.5 and after: no default value. Before 2.6.5, the default was `#6366f1`.) |
 | `speaker list` | `-s`, `--script` |
 | `speaker update` | `-i`, `--id`, `-v`, `--voice`, `-b`, `--blend <JSON>` |
 | `speaker delete` | `-i`, `--id` |
@@ -133,6 +133,8 @@ In 2.6.3 and after, `script generate --engine` sets the engine for this command 
 In 2.6.3 and after, `speaker create` and `speaker update` do not accept a voice ID that does not identify a voice. They stop with exit code 4 and `data.reason: "voice_not_found"`, and the speaker does not change.
 
 In 2.6.3 and after, `speaker create` adds a speaker only if the script text has the speaker tag of that speaker, not in a code block. If not, it stops with exit code 1 and `data.reason: "speaker_not_in_script"`. `script update` stops with exit code 1 and `data.reason: "code_block_needs_editor"` when the new text adds a code block to a script with recorded lines. Refer to [errors](errors.md).
+
+In 2.6.5 and after, if the script has a speaker with that name, `speaker create` changes that speaker. It does not add a second speaker with that name. The speaker gets the voice. Its color changes only if you give `--color`. Without `--color`, a new speaker gets the default color of Vois Studio.
 
 ## export
 

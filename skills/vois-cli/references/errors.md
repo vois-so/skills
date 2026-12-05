@@ -24,7 +24,7 @@ Read `data.reason` first. It sets the exit code before `code` does.
 | `speaker_not_in_script` | 1 | 2.6.3+. `speaker create` stops and does not add the speaker, because the script text does not have the speaker tag of that speaker. A speaker tag in a code block does not count. First, write the speaker tag in the script with `script update`, for example `[Host]: Hello.`. Then do the command again. The names must be the same, with the same capital letters. |
 | `script_text_unclassified` | 1 | 2.6.3+. `speaker create` stops and does not add the speaker, because Vois Studio cannot read the speaker tags in the script text. Do not write the script text again with `script update`, because this can delete parts of the script. Tell the user to open the script in Vois Studio and add the speaker there. |
 | `code_block_needs_editor` | 1 | 2.6.3+. `script update` stops and does not write the text, because the text adds a code block (text between two lines of three backticks) to a script with recorded lines. A recorded line has audio, a take or a clip on the timeline, or a lock. A code block with the same lines and line number as a code block of the script (in the `script get` text) is not new. Thus, a line that you add or remove above a code block also gives this error. Do not send the text again. Tell the user to make the change in the script editor of Vois Studio. |
-| `plan_unconfirmed` | 7 | Vois Studio cannot examine the paid plan online. Tell the user to connect to the internet. Then try again. |
+| `plan_unconfirmed` | 7 | Vois Studio cannot examine the paid plan online. Show the message of the error to the user as it is. Do not show a purchase link, and do not tell the user to get a license. The message tells the user to connect to the internet. Then try again one time. In 2.6.5 and after, `speak` also gives this value. Refer to "License refusals of `speak`" below. |
 
 ## JSON-RPC codes
 
@@ -34,14 +34,26 @@ If there is no `data.reason` in this list, the `code` sets the exit code.
 |---|---|---|
 | -32002 | 4 | Not found. `data.resource` gives the item. In 2.6.3 and after, a project or script ID that is not in the database in `project get`, `project update` or `script get` also gives this code. |
 | -32003 | 5 | The generation fails. |
-| -32004 | 6 | The export fails. In 2.6.3 and after, a command that writes audio to a file can stop with this code after the user restores a backup. The message tells you to validate the license again. Tell the user to open Vois Studio, or to use `license status` while the computer is online. Then do the command again. `tts batch-file` stops with exit code 5 in this condition. |
-| -32005 | 7 | A license is necessary. `data.feature` gives the function, for example `cli`, `cli_subscription` or `voice_design`. |
+| -32004 | 6 | The export fails. In 2.6.3 and after, a command that writes audio to a file can stop with this code after the user restores a backup. The message tells you to validate the license again. Tell the user to open Vois Studio, or to use `license status` while the computer is online. Then do the command again. `tts batch-file` stops with exit code 5 in this condition. In 2.6.5 and after, this code also occurs when the system does not let Vois Studio make the output folder. Refer to "Output paths" below. |
+| -32005 | 7 | A license is necessary. `data.feature` gives the function, for example `cli`, `cli_subscription`, `voice_design` or `agent_speech`. For `agent_speech`, refer to "License refusals of `speak`" below. |
 | -32006 | 8 | The quota is full. |
 | -32007 | 10 | The Sonic queue is full. |
 | -32008 | 11 | Not sufficient memory. |
 | -32009 | 7 | A `speak` session tried to get a file. `speak` only plays the voice. |
-| -32602 | 1 | A parameter is not correct. Read the message. In 2.6.3 and after, an output path in a data folder of Vois Studio also gives this code. In 2.6.4 and after, a different name of a data folder also gives this code. Refer to "Output paths" below. |
+| -32602 | 1 | A parameter is not correct. Read the message. In 2.6.3 and after, an output path in a data folder of Vois Studio also gives this code. In 2.6.4 and after, a different name of a data folder also gives this code. In 2.6.5 and after, a file where a folder of the output path must be also gives this code. Refer to "Output paths" below. |
 | Other | 1 | General error. Read the message. |
+
+## License refusals of `speak`
+
+If `speak` cannot start because of the license, the code is `-32005`, the exit code is 7 and `data.feature` is `agent_speech`. Read `data.reason`:
+
+| `data.reason` | Message | What to do |
+|---|---|---|
+| None | "Agent speech needs a valid Vois Studio license. Register in Vois Studio or run 'vois-cli license activate'." | Vois Studio has no license that it accepts. Use `status` and do the step for its `next_action`. For `register`, read `license status` first. |
+| `plan_unconfirmed` | "Vois Studio couldn't confirm your paid plan. Connect to the internet and retry." | Show the message as it is. Do not tell the user to get or activate a license, or to buy a plan. |
+
+- `data.reason: "plan_unconfirmed"` is in Vois Studio 2.6.5 and after. Before 2.6.5, a paid plan that Vois Studio could not examine gave the message with no `data.reason`. Then use `status`: `next_action` is `connect_and_retry`.
+- These refusals occur when the session starts. If the license stops after the session starts, Vois Studio does not speak the next phrase. Then `speak` stops with exit code 5 and the message "N phrase(s) failed: <message>". This error has no `data.reason`. The text after "failed:" is the same text as for exit code 7. Do the same step as for that text.
 
 ## Output paths
 
@@ -68,6 +80,29 @@ In Vois Studio 2.6.4 and after, the system can refuse access to an output folder
 - It also applies to `--output-dir` of `tts batch-file`. `tts batch-file` refuses each line and stops with exit code 5.
 - The error code and the exit code do not change. Before 2.6.4, the message told you to select the folder in a dialog, or showed only the system error, for example "Permission denied".
 - Tell the user to give Vois Studio access to the folder, or use a different folder. Do not try the same path again before the user corrects the problem.
+
+In Vois Studio 2.6.5 and after, two more problems with an output path have their own errors. Before 2.6.5, the two problems gave `-32603` "Failed to create output directory: ..." with exit code 1.
+
+1. A file is where a folder of the path must be. An example is a Finder alias of a folder on macOS.
+   - The command stops with exit code 1 and the code `-32602`. The message is "This path has a file where a folder must be. Select a different folder."
+   - Vois Studio does not follow the alias. It does not write the output file, and it does not change the file in the path.
+   - Tell the user that the path has a file at the position of a folder. Use the folder that the alias opens, or a different folder.
+2. Vois Studio must make a folder of the path, and the system does not give permission. An example is a new folder in Documents on macOS before the user gives Vois Studio access to Documents.
+   - The message is "Vois Studio cannot write to this folder. Select a different folder." On macOS, the message also tells the user to give access in System Settings > Privacy & Security > Files and Folders.
+   - The code is the same as the code for a folder that is there and that Vois Studio cannot write to:
+
+     | Command | Code | Exit code |
+     |---|---|---|
+     | `tts generate`, `tts silence`, `tts generate-voice-design`, `export audio`, `export mp3`, `export with-profile`, `export compile-script --output`, `export compile-project --output` | `-32004` | 6 |
+     | `rss generate`, `pronunciation export` | `-32603` | 1 |
+
+   - Tell the user to give Vois Studio access to the folder, or use a different folder.
+
+For the two problems, `tts batch-file` refuses each line that it cannot write and stops with exit code 5.
+
+Other errors when Vois Studio makes a folder do not change. For example, a new folder on a read-only disk gives `-32603` "Failed to create output directory". If the system does not give access when Vois Studio examines the folders before it makes a folder, the error stays `-32602`.
+
+Do not try the same path again before the user corrects the problem.
 
 ## Audio that is not clean
 
@@ -127,6 +162,22 @@ These commands stop with exit code 3 and delete nothing if you do not add `--for
 
 Add `--force` only after the user gives approval.
 With `--format json`, `license deactivate` does not operate without `--yes`. Get approval before you add `--yes`.
+
+## Deactivate a license
+
+In Vois Studio 2.6.5 and after, `license deactivate` can stop with one of these messages. The code is `-32603`, the exit code is 1 and there is no `data.reason`.
+
+| Message | Cause |
+|---|---|
+| "Vois Studio cannot save the deactivation on this device. Nothing changed. Try again." | Vois Studio did not send data to the license server. The license did not change. |
+| "Vois Studio cannot make sure that the license on this device is active. Connect to the internet and try again." | The license server did not answer. Vois Studio does not use the license until the server answers. |
+| "The license server did not complete the deactivation of this device. Try again." | The license server refused the deactivation. |
+| "The license server released this device. Vois Studio cannot remove the license file from this device. Try again." | The server released the device, but the license file is on this device. |
+| "The license server released this device. Vois Studio cannot update the account data on this device. Try again." | The server released the device and Vois Studio removed the license file, but Vois Studio did not change the account data on this device. |
+
+- Show the message to the user. For the message about the internet, tell the user to connect to the internet first.
+- Then do `license deactivate` again. This completes the deactivation. When the server released the device, Vois Studio completes the work on this device and does not connect to the server again.
+- Until the deactivation is complete, `license status --format json` gives `access: validation_unavailable` and the same message. Show that message. Do not tell the user to get a license or to buy a plan.
 
 ## Generation stops and the cause is not clear
 
