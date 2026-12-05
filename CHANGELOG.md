@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.2 (2026-12-05)
+
+The `vois-cli` skill (0.2.2) agrees with Vois Studio 2.6.5. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=skills&utm_campaign=oss). These rules and messages changed:
+
+- If Vois Studio cannot examine a paid plan online, `status` gives `next_action: "connect_and_retry"`, an empty `purchase_url` and a `message`. The skills show this message and do not show a purchase link. Before, some skills showed the pricing page to a user who has a paid plan.
+- The scripts of ad-voiceover, explainer-voiceover, faceless-short, hyperframes-voiceover, remotion-voiceover and podcast-episode use the same rule. For `data.reason: "plan_unconfirmed"`, they tell the user to connect to the internet.
+- For `next_action: "register"`, the skills read `license status` first. If `access` is `validation_unavailable` or `verification_required`, they show its `message` and do not tell the user to get a license. An example is a deactivation that is not complete.
+- `speak` gives `data.reason: "plan_unconfirmed"` when Vois Studio cannot examine the paid plan. If the license stops after the session starts, `speak` stops with exit code 5 and "N phrase(s) failed: <message>".
+- `license deactivate` gives `replacementPreserved` in its JSON result. The skill gives the five error messages of `license deactivate`, and what to do for each message.
+- While a deactivation is not complete, the text output of `license status` does not show "No license activated". The JSON output does not change.
+- `speaker create --color` has no default value. Without `--color`, a speaker that is in the script keeps its color. If the script has a speaker with the same name, `speaker create` changes that speaker and does not add a second speaker.
+- An output path that has a file where a folder must be gives `-32602` and exit code 1. If Vois Studio cannot make an output folder because the system does not give permission, the message tells the user to select a different folder. For a command that writes audio, the exit code is 6.
+- The other changed skills are ad-voiceover, audiobook-chapters, clone-with-consent, explainer-voiceover, faceless-short, game-barks, hyperframes-voiceover, localize-audio, podcast-episode and remotion-voiceover. The plugin is 0.2.2.
+
 ## 0.2.1
 
 The `vois-cli` skill (0.2.1) agrees with Vois Studio 2.6.4. Vois Studio 2.6.4 adds no commands, flags, JSON fields, exit codes or `data.reason` values. These messages and these rules changed:
