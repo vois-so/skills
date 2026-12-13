@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and optionally ffmpeg and a local transcript tool (whisper or whisper.cpp).
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Audio QA
@@ -180,7 +180,8 @@ Give the user:
 | `--retake needs vois-cli` | vois-cli is not at the standard path. | Give `--cli <path>`. |
 | A retake stops with exit 2 | Vois Studio is not open. | Open Vois Studio, or start the service with `vois-cli service start`. |
 | A retake stops with exit 7 | The plan does not include the CLI or the engine. | Show the `purchase_url` from `vois-cli status --format json`. Do not buy. |
-| A retake stops with exit 11 | The computer does not have sufficient free memory. | Close other apps. Try again. |
+| A retake stops with exit 1, and the message has "free memory to load the" | The computer does not have sufficient free memory. | Close other apps. Try again. |
+| A retake stops with exit 11 | The computer does not have sufficient free memory to start Sonic. | Close other apps. Try again. |
 | A `transcript:` message | The transcript tool stopped with an error. | Do the whisper command by hand on one file to see the error. |
 | No loudness values | ffmpeg is not installed. | Install ffmpeg (see [tools](references/tools.md)), or use `vois-cli export audio --normalize`. |
 | `cannot read the WAV` | The file is not a WAV file. | Change it into a WAV file with ffmpeg: `ffmpeg -i in.mp3 out.wav`. |

@@ -205,7 +205,8 @@ Tell the user:
 | Exit 4 | The voice ID is not correct. Get the ID again from `voice list`. |
 | Exit 5 | Vois Studio did not generate one block. Start the script again. It continues at that block. If the block stops the script again, make a small change to its text, or select a different voice. |
 | Exit 7 | The plan does not include this engine or the CLI. Show `purchase_url` from the status command and stop. |
-| Exit 11 | The computer does not have sufficient free memory for the engine. Tell the user to close other apps. An alternative is to use `expressive`, not `craft` or `omni`. |
+| Exit 1, and the message has "free memory to load the" | The computer does not have sufficient free memory for the engine. Tell the user to close other apps. An alternative is to use `expressive`, not `craft` or `omni`. |
+| Exit 11 | The computer does not have sufficient free memory to start Sonic. Tell the user to close other apps. Then try again one time. |
 | Exit 13 | The engine is not available to download at this time. Use a different engine. |
 | Exit 64 | The language is not clear, or the export is shorter than 5 s. Set `"language"` in the plan. A chapter must have 5 s of audio or more. |
 | RMS too low and peak too high | Set `"crest_db"` in `plan.json` to 13 and use `--export-only` for that chapter. |
