@@ -38,10 +38,10 @@ If there is no `data.reason` in this list, the `code` sets the exit code.
 | -32005 | 7 | A license is necessary. `data.feature` gives the function, for example `cli`, `cli_subscription`, `voice_design` or `agent_speech`. For `agent_speech`, refer to "License refusals of `speak`" below. |
 | -32006 | 8 | The quota is full. |
 | -32007 | 10 | The Sonic queue is full. |
-| -32008 | 11 | Not sufficient memory. |
+| -32008 | 11 | Not sufficient memory. In 2.7.0 and after, the message is "There is not sufficient free memory to load the <engine> engine. The engine must have approximately N GiB of free memory, but only M GiB is available." Before 2.7.0, it was "Not enough free memory to load the <engine> engine. It needs about N GB free; M GB is available." The exit code and the code do not change. Use the code or the exit code, not the text. |
 | -32009 | 7 | A `speak` session tried to get a file. `speak` only plays the voice. |
 | -32602 | 1 | A parameter is not correct. Read the message. In 2.6.3 and after, an output path in a data folder of Vois Studio also gives this code. In 2.6.4 and after, a different name of a data folder also gives this code. In 2.6.5 and after, a file where a folder of the output path must be also gives this code. Refer to "Output paths" below. |
-| Other | 1 | General error. Read the message. |
+| Other | 1 | General error. Read the message. In 2.7.0 and after, `voice clone` with audio that has a sample rate of more than 768 kHz also gives this code. The message tells the user to use audio with a sample rate of 768 kHz or lower. |
 
 ## License refusals of `speak`
 

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio 2.6.2+ on an Apple Silicon Mac or Windows, vois-cli (Vois Studio installs it), and optionally ffprobe or Node.js 18+ to examine the output files.
 metadata:
   author: vois-so
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Vois CLI
@@ -62,7 +62,7 @@ This command starts Vois Studio with no window.
 | Field | What it shows |
 |---|---|
 | `status` | `running` when Vois Studio answers. |
-| `version` | The version of Vois Studio. This skill agrees with 2.6.2, 2.6.3, 2.6.4 and 2.6.5. Some flags and exit codes are only in 2.6.3 and after, and some messages and error data are only in 2.6.4 or 2.6.5 and after. The text tells you which. |
+| `version` | The version of Vois Studio. This skill agrees with 2.6.2, 2.6.3, 2.6.4, 2.6.5 and 2.7.0. Some flags and exit codes are only in 2.6.3 and after. Some messages and error data are only in 2.6.4, 2.6.5 or 2.7.0 and after. The text tells you which. |
 | `cli_access_enabled` | `true` when this plan can use the CLI. |
 | `access_mode` | `subscription` for a paid plan. `payg` for Free with export credits. |
 | `plan_code`, `entitlement_tier` | The plan. Use these values, not your memory of the plans. |
@@ -204,6 +204,7 @@ vois-cli export compile-script --script 246 --format json
 
 - Each line of the script file starts with `[Speaker Name]:`. The speaker name must be the same as the `--name` of a speaker, with the same capital letters.
 - Make the script with its text first. Then add the speakers. In Vois Studio 2.6.3 and after, `speaker create` adds a speaker only if the script text has the speaker tag of that speaker. If not, the command stops with exit code 1 and `data.reason: "speaker_not_in_script"`.
+- In Vois Studio 2.7.0 and after, the result of `speaker create` has `color`, the color that Vois Studio keeps for the speaker. The text output ends with "and color '<hex>'". A color from `--color` stays when the user saves the script or when the speaker moves to a different position. Without `--color`, a new speaker gets indigo (`#6366f1`). When the user saves the script in Vois Studio, a speaker without a color from `--color` gets the color of its position in the script. Use `--color` only when the user asks for a color.
 - `[pause=800]` on its own line adds 800 ms of silence.
 - `script generate` uses the engine that the user selected in Vois Studio. Read `engine_used` in the result. In Vois Studio 2.6.3 and after, `--engine <id>` sets the engine for this command only. `--instruct` (or `-I`) gives a direction to each line for Omni and Craft. `--engine` does not change the selected engine of the app. Before the audio starts, Vois Studio examines the language of each line.
 - `model switch --engine <id>` changes the selected engine of the app. Get approval first.
@@ -254,7 +255,7 @@ vois-cli export with-profile --input "/Users/me/audio/episode.wav" \
 | 8 | The quota is full | Stop. Tell the user. |
 | 9 | Timeout | Vois Studio did not answer. Wait, then try one time. |
 | 10 | The Sonic queue is full | Wait a short time, then try again. |
-| 11 | Not sufficient memory for the engine | Tell the user to close other apps, or use a smaller engine. |
+| 11 | Not sufficient memory for the engine | Tell the user to close other apps, or use a smaller engine. Use the exit code. Do not compare the text of the message, because Vois Studio 2.7.0 changes it. |
 | 12 | The model download fails | Make sure that there is a connection. Get approval before you download again. |
 | 13 | The engine package is not available at this time | Use a different engine. Tell the user. |
 | 64 | A flag is not correct, `language_uncertain` or `audio_too_short` | Correct the flags, add `--language`, or make the audio longer. |
@@ -306,7 +307,7 @@ Refer to "License refusals of `speak`" in [errors](references/errors.md).
 
 ## More information
 
-- [commands](references/commands.md): the flags of each command that this skill uses, from `--help` of version 2.6.5.
+- [commands](references/commands.md): the flags of each command that this skill uses, from `--help` of version 2.7.0.
 - [engines](references/engines.md): languages, tags, direction, and the rules for engines and voices.
 - [scripts](references/scripts.md): script format, speakers, pauses and clean-up.
 - [errors](references/errors.md): `data.reason` values, export credit recovery and timeouts.
