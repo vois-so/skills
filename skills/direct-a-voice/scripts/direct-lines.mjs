@@ -32,10 +32,14 @@ const STOP_CODES = new Map([
   [2, 'Vois Studio is not open. Open it, or start the service with `vois-cli service start`.'],
   [7, 'The plan does not include this engine or command. Omni and Craft need Pro.'],
   [8, 'The quota is empty.'],
-  [11, 'Not sufficient free memory for this engine. Close other apps. Or set "Model quality" to "Efficient" in Settings > Quality of Vois Studio.'],
   [12, 'The engine download stopped. Try `vois-cli model download --model <engine>`.'],
   [13, 'The engine package is not available at this time.'],
 ]);
+
+// A memory refusal of Omni or Craft exits 1 (-32603), not 11. Its message has "free memory to load
+// the" (also before 2.7.0) or "insufficient memory". Stop: the next takes fail for the same cause.
+const MEMORY_TEXT = /free memory to load the|insufficient memory/i;
+const MEMORY_STOP = 'Not sufficient free memory for this engine. Close other apps. Or set "Model quality" to "Efficient" in Settings > Quality of Vois Studio.';
 
 function usage(msg) {
   if (msg) console.error(`direct-lines: ${msg}`);
@@ -155,8 +159,9 @@ outer: for (const line of plan.lines) {
     } else {
       failed++;
       console.log(`FAIL ${line.id} take ${entry.take} seed ${seed}: exit ${run.status}: ${entry.error}`);
-      if (STOP_CODES.has(run.status)) {
-        console.error(`STOP ${STOP_CODES.get(run.status)}`);
+      const memory = run.status === 1 && MEMORY_TEXT.test(entry.error);
+      if (memory || STOP_CODES.has(run.status)) {
+        console.error(`STOP ${memory ? MEMORY_STOP : STOP_CODES.get(run.status)}`);
         break outer;
       }
     }

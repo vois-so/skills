@@ -28,7 +28,7 @@ const EXIT_HELP = {
   7: "A license or a plan is necessary. Run: vois-cli status --format json. Do the step for its next_action. For connect_and_retry, show the message of status to the user. Do not show a purchase page. For register, run: vois-cli license status --format json. If its message is not empty, show that message. If its access is unregistered, tell the user to register in Vois Studio or to activate a license key. For buy_credits_or_subscribe or upgrade_plan, show purchase_url to the user.",
   9: "Timeout. Vois Studio did not answer in time.",
   10: "Sonic queue full. Wait a few seconds and try again.",
-  11: "Not enough free memory for the selected engine.",
+  11: "Not enough free memory to start Sonic. Close other apps.",
   13: "The engine package is not available to download yet.",
   64: "Usage error, unknown language (pass --language), or export shorter than 5 seconds.",
   130: "Cancelled.",
@@ -45,6 +45,10 @@ function cliError(stderr) {
   }
 }
 
+// The message of a memory refusal that exits 1: "free memory to load the" (also before 2.7.0), or
+// "insufficient memory" for Fast, Expressive and Multilingual in "model switch".
+const MEMORY_TEXT = /free memory to load the|insufficient memory/i;
+
 // The advice for a vois-cli exit code. For exit 7, the JSON error on stderr gives the cause first.
 export function exitHelp(code, stderr = "") {
   const error = code === 7 ? cliError(stderr) : null;
@@ -55,6 +59,8 @@ export function exitHelp(code, stderr = "") {
   if (feature && feature !== "cli" && feature !== "agent_speech") {
     return `The plan does not include this function (${feature}). Stop this step. Show purchase_url from "vois-cli status --format json" to the user.`;
   }
+  // A memory refusal of an engine other than Sonic (and of Sonic outside the Sonic queue) exits 1.
+  if (code === 1 && MEMORY_TEXT.test(stderr)) return "Not enough free memory for the selected engine. Close other apps.";
   return EXIT_HELP[code] || `vois-cli exit code ${code}`;
 }
 
