@@ -245,7 +245,7 @@ vois-cli export with-profile --input "/Users/me/audio/episode.wav" \
 | Exit code | What it shows | Do this |
 |---|---|---|
 | 0 | Success | Examine the output file. |
-| 1 | General error, also `incompatible_voice` or not sufficient memory for an engine | Read the message. Select a voice that the engine can speak. If the message has "free memory to load the" or "insufficient memory", tell the user to close other apps or to select "Efficient". |
+| 1 | General error, also `incompatible_voice` or not sufficient memory for an engine | Read the message. Select a voice that the engine can speak. If the message has "free memory to load the", "insufficient memory" or "insufficient available memory", tell the user to close other apps or to select "Efficient". |
 | 2 | Vois Studio is not open | Tell the user to open Vois Studio. |
 | 3 | Arguments that are not correct, or a delete with no `--force` | Correct the command. Get approval before you add `--force`. |
 | 4 | Not found | Get the ID again from a list command. |

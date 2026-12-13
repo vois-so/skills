@@ -38,7 +38,7 @@ const STOP_CODES = new Map([
 
 // A memory refusal of Omni or Craft exits 1 (-32603), not 11. Its message has "free memory to load
 // the" (also before 2.7.0) or "insufficient memory". Stop: the next takes fail for the same cause.
-const MEMORY_TEXT = /free memory to load the|insufficient memory/i;
+const MEMORY_TEXT = /free memory to load the|insufficient (available )?memory|not enough system memory/i;
 const MEMORY_STOP = 'Not sufficient free memory for this engine. Close other apps. Or set "Model quality" to "Efficient" in Settings > Quality of Vois Studio.';
 
 function usage(msg) {

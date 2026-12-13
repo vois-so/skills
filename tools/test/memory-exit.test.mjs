@@ -16,12 +16,13 @@ import { cliFailure, MEMORY_HELP } from "../../skills/ad-voiceover/scripts/vois-
 const NEW = "There is not sufficient free memory to load the Omni engine. The engine must have approximately 10 GiB of free memory, but only 4 GiB is available. Close other apps or use the Fast engine.";
 const OLD = "Not enough free memory to load the Omni engine. It needs about 11 GB free; 4 GB is available. Close other apps or use the Fast engine.";
 const SWITCH = "Failed to initialize Expressive engine: insufficient memory: 900 MB available; 2400 MB required";
+const NATIVE = "Omni could not complete voice preparation because the system has insufficient available memory at the model loading stage. Close memory-heavy applications or free memory before retrying.";
 const SONIC = "Not enough free memory to start Sonic beside the active engine: 300 MB available, 2048 MB required";
 const json = (code, message) => JSON.stringify({ error: { code, message } }, null, 2);
 
 for (const [name, help] of [["audiobook-chapters", audiobookHelp], ["podcast-episode", podcastHelp]]) {
   test(`${name}: exit 1 with a memory message gives the memory help`, () => {
-    for (const message of [NEW, OLD, SWITCH]) {
+    for (const message of [NEW, OLD, SWITCH, NATIVE]) {
       assert.match(help(1, json(-32603, `TTS generation failed: ${message}`)), /free memory for (this|the selected) engine/, message);
     }
   });
@@ -36,7 +37,7 @@ for (const [name, help] of [["audiobook-chapters", audiobookHelp], ["podcast-epi
 }
 
 test("vois-voice.mjs: exit 1 with a memory message gives the memory help", () => {
-  for (const message of [NEW, OLD, SWITCH]) {
+  for (const message of [NEW, OLD, SWITCH, NATIVE]) {
     const err = cliFailure("tts generate", { code: 1, error: { code: -32603, message }, message });
     assert.ok(err.message.includes(MEMORY_HELP), err.message);
   }

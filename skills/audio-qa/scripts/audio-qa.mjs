@@ -382,7 +382,9 @@ for (const line of lines) {
     if (!r.ok) {
       console.log(`stopped, exit ${r.exit}: ${r.error}`);
       takes[takes.length - 1].warnings.push(`retake ${t} stopped: exit ${r.exit}: ${r.error}`);
-      if ([2, 7, 8, 11, 12, 13].includes(r.exit)) break;
+      // A memory refusal of an engine other than Sonic exits 1. The next retakes fail for the same cause.
+      const memory = r.exit === 1 && /free memory to load the|insufficient (available )?memory|not enough system memory/i.test(r.error);
+      if (memory || [2, 7, 8, 11, 12, 13].includes(r.exit)) break;
       continue;
     }
     const k = { ...check(line, out), take: t, seed };

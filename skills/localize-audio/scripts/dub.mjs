@@ -161,8 +161,8 @@ function take(s, speed) {
     let r = vois(args);
     if (r.code === 9 || r.code === 10 || r.code === 5) r = vois(args);
     // A memory refusal of an engine other than Sonic exits 1, with "free memory to load the" or "insufficient memory" in the message.
-    const memory = r.code === 1 && /free memory to load the|insufficient memory/i.test(r.out);
-    if (r.code !== 0) fail(`${s.id}: vois-cli exit ${r.code}. ${memory ? "Not enough free memory for this engine. Close other apps." : { 2: "Open Vois Studio, or run: vois-cli service start", 4: "Check the voice ID with: vois-cli voice list --format json", 7: "The plan does not include this engine or the CLI.", 11: "Not enough free memory to start Sonic. Close other apps.", 64: "Check the language name." }[r.code] || ""}\n${r.out}`, r.code);
+    const memory = r.code === 1 && /free memory to load the|insufficient (available )?memory|not enough system memory/i.test(r.out);
+    if (r.code !== 0) fail(`${s.id}: vois-cli exit ${r.code}. ${memory ? "Not sufficient free memory for this engine. Close other apps." : { 2: "Open Vois Studio, or run: vois-cli service start", 4: "Check the voice ID with: vois-cli voice list --format json", 7: "The plan does not include this engine or the CLI.", 11: "Not sufficient free memory to start Sonic. Close other apps.", 64: "Check the language name." }[r.code] || ""}\n${r.out}`, r.code);
     const f = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse";
     const t = sh("ffmpeg", ["-y", "-v", "error", "-i", raw, "-af", f, "-ar", "24000", "-ac", "1", "-c:a", "pcm_s16le", trim]);
     if (t.code !== 0) fail(`ffmpeg could not trim ${raw}: ${t.stderr}`);
