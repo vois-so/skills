@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Ad voiceover with Vois Studio

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+ for the render script.
 metadata:
   author: vois-so
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Voice direction

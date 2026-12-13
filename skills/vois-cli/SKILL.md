@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio 2.6.2+ on an Apple Silicon Mac or Windows, vois-cli (Vois Studio installs it), and optionally ffprobe or Node.js 18+ to examine the output files.
 metadata:
   author: vois-so
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Vois CLI

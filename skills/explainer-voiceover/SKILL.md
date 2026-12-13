@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and ffmpeg (optional).
 metadata:
   author: vois-so
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Explainer voiceover with Vois Studio
