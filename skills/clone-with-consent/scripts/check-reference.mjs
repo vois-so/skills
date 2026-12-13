@@ -9,6 +9,7 @@
 //
 // Checks (FAIL stops the clone; WARN lowers the quality of the clone):
 //   length       5-60 s is accepted by vois-cli voice clone; 10-15 s is best
+//   sample rate  above 768 kHz = FAIL (Vois Studio 2.7.0 and after does not accept it)
 //   clipping     sample peak at -0.1 dBFS or higher = FAIL; above -1 dBFS = WARN
 //   level        speech RMS below -35 dBFS = WARN (too quiet)
 //   noise floor  quietest 0.5 s above -50 dBFS = WARN, above -40 dBFS = FAIL
@@ -73,6 +74,10 @@ const add = (level, item, text) => results.push({ level, item, text });
 if (duration < 5 || duration > 60) add("FAIL", "length", `${duration.toFixed(1)} s; vois-cli voice clone accepts 5-60 s`);
 else if (duration < 10 || duration > 15) add("WARN", "length", `${duration.toFixed(1)} s; 10-15 s of clean speech gives the best clone`);
 else add("PASS", "length", `${duration.toFixed(1)} s`);
+
+const rate = Number(a.sample_rate);
+if (rate > 768000) add("FAIL", "sample rate", `${rate} Hz; Vois Studio accepts 768 kHz or lower, convert the file to 48 kHz`);
+else if (rate > 0) add("PASS", "sample rate", `${rate} Hz`);
 
 if (peak >= -0.1) add("FAIL", "clipping", `peak ${peak.toFixed(1)} dBFS; record again with a lower input level`);
 else if (peak > -1) add("WARN", "clipping", `peak ${peak.toFixed(1)} dBFS; keep peaks below -1 dBFS`);
