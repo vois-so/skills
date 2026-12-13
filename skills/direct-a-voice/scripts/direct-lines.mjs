@@ -32,7 +32,7 @@ const STOP_CODES = new Map([
   [2, 'Vois Studio is not open. Open it, or start the service with `vois-cli service start`.'],
   [7, 'The plan does not include this engine or command. Omni and Craft need Pro.'],
   [8, 'The quota is empty.'],
-  [11, 'Not sufficient free memory for this engine. Close other apps, or use Omni in place of Craft.'],
+  [11, 'Not sufficient free memory for this engine. Close other apps. Or set "Model quality" to "Efficient" in Settings > Quality of Vois Studio.'],
   [12, 'The engine download stopped. Try `vois-cli model download --model <engine>`.'],
   [13, 'The engine package is not available at this time.'],
 ]);
