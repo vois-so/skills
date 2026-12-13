@@ -1,7 +1,7 @@
 # vois-cli commands
 
 This file gives the flags of the commands that the vois-cli skill uses.
-The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.6.5. A flag that is only in 2.6.3 and after shows "2.6.3+". Vois Studio 2.6.5 changes one flag: `speaker create --color` has no default value.
+The flags come from `vois-cli <group> <command> --help` of Vois Studio 2.7.0. A flag that is only in 2.6.3 and after shows "2.6.3+". Vois Studio 2.6.5 changes one flag: `speaker create --color` has no default value. Vois Studio 2.7.0 does not change a flag.
 If a flag is not in this file, look at `--help` before you use it.
 
 All commands accept `--format human`, `--format json` or `--format quiet` (or `-f`).
@@ -56,7 +56,7 @@ vois-cli tts generate --engine <id> --voice <id> --language <name> \
 | `-t`, `--text` | text, or `-` | `-` reads stdin. Text on stdin also operates without `--text`. |
 | `-v`, `--voice` | a voice ID | Default: `VOIS_VOICE`, then `cli.toml`. Sonic uses `sonic_cedar` if there is no Sonic voice. |
 | `-o`, `--output` | a path, or `-` | This flag is necessary. `-` writes the WAV bytes to stdout. |
-| `-s`, `--speed` | 0.5 to 2.0 | Default 1.0. |
+| `-s`, `--speed` | 0.5 to 2.0 | Default 1.0. In 2.7.0 and after, Expressive, Multilingual, Omni and Craft keep the pitch of the voice at a speed that is not 1.0. For these engines and a speed that is not 1.0, Vois Studio 2.7.0 does not use audio that a previous version keeps. It generates the audio again. Sonic and Fast do not change. |
 | `-q`, `--quality` | an engine ID | A preference only. Default `expressive`. |
 | `--engine` | an engine ID | The engine for this task. Use it each time. |
 | `-l`, `--language` | a name or `auto` | Default `auto`. Give the language each time. |
@@ -102,7 +102,7 @@ The JSON result has `total`, `success`, `failed`, `skipped`, `failed_lines`, `in
 | `voice search` | `-q`, `--query <TEXT>` | Finds words in the name, the description and the tags. |
 | `voice clone-list` | none | Shows the cloned voices. |
 | `voice design-list` | none | Shows the designed voices. |
-| `voice clone` | `-a`, `--audio <PATH>`, `-n`, `--name`, `--transcript`, `--consent-confirmed`, `--notes` | Clones a voice from 5 to 60 seconds of audio. The transcript must be the words in the recording. Only with the consent of the owner of the voice. |
+| `voice clone` | `-a`, `--audio <PATH>`, `-n`, `--name`, `--transcript`, `--consent-confirmed`, `--notes` | Clones a voice from 5 to 60 seconds of audio. The transcript must be the words in the recording. Only with the consent of the owner of the voice. In 2.7.0 and after, audio with a sample rate of more than 768 kHz stops the command with exit code 1. |
 | `voice clone-delete` | `-s`, `--slug`, `--force` | Deletes a cloned voice. |
 | `voice design-delete` | `-s`, `--slug`, `--force` | Deletes a designed voice. |
 
@@ -136,6 +136,8 @@ In 2.6.3 and after, `speaker create` adds a speaker only if the script text has 
 
 In 2.6.5 and after, if the script has a speaker with that name, `speaker create` changes the stored speaker. It does not add a second speaker with that name. The speaker gets the voice, and Vois Studio removes its voice blend. Without `--color`, the stored speaker keeps its color, and a new speaker gets indigo. With `--color`, the stored color changes. A script that is open in Vois Studio 2.6.5 can write the color that it had before. Thus, close the script before you change the color of its speaker.
 
+In 2.7.0 and after, the result of `speaker create` has `color`: the color from `--color`, the stored color, or indigo (`#6366f1`) for a new speaker. The text output ends with "and color '<hex>'". A color from `--color` stays when the user saves the script in Vois Studio and when the speaker moves to a different position. When the user saves the script, a speaker without a color from `--color` gets the color of its position in the script. A speaker from Vois Studio 2.6.5 or before does not have a color from `--color`. To keep its color, set the color again with `--color` in 2.7.0.
+
 ## export
 
 | Command | Flags | What it does |
@@ -156,7 +158,7 @@ In 2.6.3 and after, the output path of `export with-profile`, `export mp3`, `exp
 
 | Command | Flags | What it does |
 |---|---|---|
-| `model list` | none | Shows the six engines, the download in MB or GB, and if Vois Studio installed each engine. |
+| `model list` | none | Shows the six engines, the download in MB or GB, and if Vois Studio installed each engine. In 2.7.0 and after, the text output shows each download in decimal units (1 GB is 1000 MB), the same as the download controls of Vois Studio. The line "Downloading <language> for Fast (<size>)" of `tts generate` uses the same units. The `size_human` field of the JSON output does not change. |
 | `model status` | none | Shows the engines that are in memory. |
 | `model download` | `-m`, `--model <id>`, `-l`, `--language <code>` (Fast only) | Downloads an engine and waits until the install is complete. For Fast, the code is `en` (default), `de`, `es`, `it` or `pt`. |
 | `model switch` | `-e`, `--engine <id>`, `--provider <name>`, `--quant <name>` | Loads an engine and makes it the selected engine of the app. The provider is `auto` (default), `coreml`, `directml`, `cpu` or `cuda`. The quant is `auto` (default), `fp16` or `fp32`. |

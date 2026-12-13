@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.3 (2026-12-13)
+
+The `vois-cli` skill (0.2.3) agrees with Vois Studio 2.7.0. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=skills&utm_campaign=oss). Vois Studio 2.7.0 adds no commands, flags, exit codes or `data.reason` values. These results, messages and rules changed:
+
+- The result of `speaker create` has `color`. The text output ends with "and color '<hex>'". A color from `--color` stays when the user saves the script in Vois Studio and when the speaker moves. Without `--color`, the speaker gets the color of its position in the script when the user saves the script.
+- The message for exit code 11 (`-32008`) starts with different words: "There is not sufficient free memory to load the <engine> engine. The engine must have approximately N GiB of free memory, but only M GiB is available." The exit code does not change. The skills use the exit code, not the text.
+- The text output of `model list` shows each download in decimal units (1 GB is 1000 MB). The `size_human` field of the JSON output does not change. The download table in the `vois-cli` skill uses decimal units.
+- With `--speed`, Expressive, Multilingual, Omni and Craft keep the pitch of the voice. For these engines and a speed that is not 1.0, Vois Studio does not use audio that a previous version keeps. It generates the audio again. Sonic and Fast do not change.
+- `voice clone` does not accept audio with a sample rate of more than 768 kHz. It stops with exit code 1. The sample check of clone-with-consent shows FAIL for this audio. An `--input` file of `export mp3`, `export audio` or `export with-profile` with a sample rate of more than 768 kHz stops the command with exit code 6.
+- Omni and Craft use less memory. The `vois-cli` skill and direct-a-voice give the memory for "High quality" and "Efficient". For exit code 11, direct-a-voice tells the user to close other apps or to select "Efficient".
+- The changed skills are vois-cli (0.2.3), clone-with-consent (0.1.2) and direct-a-voice (0.1.2). The plugin is 0.2.3.
+
 ## 0.2.2 (2026-12-05)
 
 The `vois-cli` skill (0.2.2) agrees with Vois Studio 2.6.5. See the [Vois Studio changelog](https://vois.so/changelog?utm_source=github&utm_medium=skills&utm_campaign=oss). These rules and messages changed:

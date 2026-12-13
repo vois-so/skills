@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and ffmpeg and ffprobe for the sample check.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Clone with consent
@@ -203,6 +203,7 @@ Do not remove a clone for a different cause without the approval of the user. Yo
 | Exit 2 | Vois Studio is not open. Tell the user to open it, or use `"$VOIS" service start`. |
 | Exit 7 | The plan cannot clone voices, or cannot use this engine. Show `purchase_url` and stop. |
 | Exit 64 on `voice clone` | The command does not have a necessary flag (`--transcript`). Add it. |
+| Exit 1 on `voice clone` with a message about the sample rate | Vois Studio 2.7.0 and after does not accept audio with a sample rate of more than 768 kHz. Change the sample rate of the sample to 48 kHz, for example with `ffmpeg -i sample.wav -ar 48000 sample-48k.wav`. Then do the sample check again. |
 | `voice clone` refuses the transcript (`reference_text`) | The transcript does not agree with the length of the recording. Write the accurate words of the recording. |
 | Exit 4 on `tts generate` | Use the `id` from `voice list --source cloned`, not the slug. |
 | Exit 3 on `voice clone-delete` | Add `--force`. |

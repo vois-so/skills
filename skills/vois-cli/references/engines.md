@@ -129,16 +129,27 @@ More diffusion steps make the task slower.
 
 ## Download and memory
 
+The download values are in decimal units (1 GB is 1000 MB). `model list` in Vois Studio 2.7.0 and after uses the same units.
+
 | Engine | Download |
 |---|---|
-| Fast | 247 MB |
-| Sonic | 381 MB |
-| Expressive | 1.4 GB |
-| Multilingual | 1.5 GB |
-| Craft | 4.3 GB |
-| Omni | 4.6 GB |
+| Fast | 259.1 MB |
+| Sonic | 400.2 MB |
+| Expressive | 1.5 GB |
+| Multilingual | 1.7 GB |
+| Craft | 4.6 GB |
+| Omni | 5 GB |
 
-Craft uses approximately 9 GB of memory on a Mac and 11 GB on Windows.
+In Vois Studio 2.7.0 and after, Omni and Craft must have approximately this quantity of available memory. "Model quality" in Settings > Quality of Vois Studio sets the quality for the two engines.
+
+| Engine and "Model quality" | Mac | Windows |
+|---|---|---|
+| Omni, "High quality" | 8 GiB | 10 GiB |
+| Omni, "Efficient" | 5 GiB | 7 GiB |
+| Craft, "High quality" | 6 GiB | 7 GiB |
+| Craft, "Efficient" | 4 GiB | 5 GiB |
+
+If the user does not select a quality, Vois Studio uses "High quality" on a computer with 24 GiB of memory or more. On a computer with less memory, it uses "Efficient". Before 2.7.0, Craft used approximately 9 GB of memory on a Mac and 11 GB on Windows.
 If there is not sufficient memory, the task stops with exit code 11. Vois Studio does not use a different engine.
 
 ## Selected engine and loaded engine

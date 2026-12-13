@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+ for the render script.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Voice direction
@@ -58,9 +58,9 @@ Do not buy a plan or credits for the user. Show the `purchase_url` from `vois-cl
 | `--engine` | `omni` | `craft` |
 | Languages | 30 | 10: Chinese, English, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish |
 | Voices | Library, cloned and designed voices | Voices that have a recording: library voices, cloned voices with a transcript, designed voices |
-| Free memory | Usual | About 9 GB on a Mac, 11 GB on Windows |
+| Free memory (Vois Studio 2.7.0 and after) | "High quality": about 8 GiB on a Mac, 10 GiB on Windows. "Efficient": about 5 GiB on a Mac, 7 GiB on Windows. | "High quality": about 6 GiB on a Mac, 7 GiB on Windows. "Efficient": about 4 GiB on a Mac, 5 GiB on Windows. Before 2.7.0: about 9 GB on a Mac, 11 GB on Windows. |
 
-Use Omni if you are not sure. Use Craft for a voice that has a recording, when the computer has sufficient memory.
+Use Omni if you are not sure. Use Craft for a voice that has a recording, when the computer has sufficient memory. "Model quality" in Settings > Quality of Vois Studio sets "High quality" or "Efficient" for Omni and Craft.
 
 Get the voice IDs for the engine:
 
@@ -207,7 +207,7 @@ Tell the user that Omni and Craft are on Pro. Show the `purchase_url`. Do not bu
 | 4 | The voice ID is not in the voice list. | Get the list with `vois-cli voice list --engine omni --format json`. |
 | 5 | The generation did not complete. | Make the line shorter. Try again one time. |
 | 7 | The plan does not include Omni or Craft. | Use "Plans without Omni and Craft". Show the `purchase_url`. |
-| 11 | The computer does not have sufficient free memory. | Close other apps, or use Omni, not Craft. |
+| 11 | The computer does not have sufficient free memory. | Close other apps. Or tell the user to set "Model quality" to "Efficient" in Settings > Quality of Vois Studio. |
 | 12 or 13 | The engine did not download, or it is not available at this time. | Download it with `vois-cli model download --model omni` (or `craft`). |
 | 64 | Vois Studio cannot identify the language. | Give `--language` with a language name. |
 

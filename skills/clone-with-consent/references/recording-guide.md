@@ -14,7 +14,7 @@ Vois Studio makes the clone from one short voice sample and its accurate transcr
 - A USB microphone or a headset microphone is sufficient. A phone is sufficient in a quiet room.
 - Put the microphone 15 to 20 cm from the mouth, and move it to the side by a small distance. This stops the hard sounds of "p" and "b".
 - Set the input level. Loud words must show peaks near -6 dBFS. Peaks must stay below -1 dBFS.
-- Record WAV at 44.1 kHz or 48 kHz, 16-bit or 24-bit, if the app lets you select. The clone command also accepts MP3, FLAC, M4A and OGG.
+- Record WAV at 44.1 kHz or 48 kHz, 16-bit or 24-bit, if the app lets you select. The clone command also accepts MP3, FLAC, M4A and OGG. Vois Studio 2.7.0 and after does not accept audio with a sample rate of more than 768 kHz.
 
 ## The spoken words
 
