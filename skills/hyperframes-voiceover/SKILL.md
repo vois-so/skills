@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and a HyperFrames project (npx hyperframes).
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # HyperFrames voiceover with Vois Studio
@@ -230,7 +230,8 @@ The video must have an audio stream. Its length must be the root `data-duration`
 | 7 | The plan does not include this | Omni and Craft are on Pro. Show `purchase_url` and stop |
 | 8 | Quota | Show `purchase_url` and stop |
 | 9 or 10 | Busy | The script tries again. If it stops, wait and start it again |
-| 11 | Not sufficient memory | Close other apps, or use `expressive` or `fast` |
+| 1, and the message has "free memory to load the" | Not sufficient memory for the engine | Close other apps, or use `expressive` or `fast` |
+| 11 | Not sufficient memory to start Sonic | Close other apps. Then try again one time |
 | 12 or 13 | Model download | Do `vois-cli model download --model <engine>`, or select a different engine |
 
 Other problems:

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Ad voiceover with Vois Studio
@@ -193,7 +193,8 @@ You cannot hear the audio. Tell the user to listen to the three directions of ea
 | 7 | The plan does not include this | Omni is on Pro. Use the voice and speed directions, or show `purchase_url` |
 | 8 | Quota | Show `purchase_url` and stop |
 | 9 or 10 | Busy | The script tries again. If it stops, wait and start it again |
-| 11 | Not sufficient memory | Close other apps, or use `expressive` |
+| 1, and the message has "free memory to load the" | Not sufficient memory for the engine | Close other apps, or use `expressive` |
+| 11 | Not sufficient memory to start Sonic | Close other apps. Then try again one time |
 
 The script uses `--engine` from `ad.json`. If a direction has `instruct` and the engine is not Omni or Craft, the script shows a NOTE and ignores the direction.
 

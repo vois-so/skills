@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+ for the script check.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Write for voice
@@ -207,7 +207,8 @@ Listen to the test file. If a word is incorrect, change the script or add a pron
 | 5 | The generation did not complete. | Make the text shorter. Then do the command again one time. |
 | 7 | The plan does not include this command or engine. | Tell the user which plan is necessary. Show the `purchase_url`. Do not buy. |
 | 8 | The quota is empty. | Tell the user. Do not try again. |
-| 11 | The computer does not have sufficient free memory for the engine. | Close other apps, or use a smaller engine, for example Fast. |
+| 1, and the message has "free memory to load the" | The computer does not have sufficient free memory for the engine. | Close other apps, or use a smaller engine, for example Fast. |
+| 11 | The computer does not have sufficient free memory to start Sonic. | Close other apps. Then try again one time. |
 | 12 or 13 | The engine did not download, or it is not available at this time. | Download it with `vois-cli model download --model <engine>`. If the download stops again, tell the user. |
 
 Vois Studio does not change to a different engine when a generation stops with an error. Do not change the engine without the approval of the user.

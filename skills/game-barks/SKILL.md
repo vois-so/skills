@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and ffmpeg and ffprobe for the file check.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Game barks
@@ -164,5 +164,6 @@ Tell the user:
 | A row with exit 4 in `failed.json` | The voice ID is not correct. Get it again from `voice list`. |
 | A row with exit 5 and `near_silent` | The line is too short or the voice cannot speak it. Make the line longer, or select a different voice. |
 | A row with exit 64 | The language is not clear. Set `language` on the row or in `cast.json`. |
-| A row with exit 11 | The computer does not have sufficient free memory for this engine. Close other apps, or use `expressive`. |
+| A row with exit 1, and "free memory to load the" in the message | The computer does not have sufficient free memory for this engine. Close other apps, or use `expressive`. |
+| A row with exit 11 | The computer does not have sufficient free memory to start Sonic. Close other apps. Then try again one time. |
 | FAIL in the check: SHA-256 differs | A person or a tool changed the WAV. Generate the line again with `--only <id> --force`. |

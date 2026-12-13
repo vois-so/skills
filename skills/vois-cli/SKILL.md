@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio 2.6.2+ on an Apple Silicon Mac or Windows, vois-cli (Vois Studio installs it), and optionally ffprobe or Node.js 18+ to examine the output files.
 metadata:
   author: vois-so
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Vois CLI
@@ -245,7 +245,7 @@ vois-cli export with-profile --input "/Users/me/audio/episode.wav" \
 | Exit code | What it shows | Do this |
 |---|---|---|
 | 0 | Success | Examine the output file. |
-| 1 | General error, also `incompatible_voice` | Read the message. Select a voice that the engine can speak. |
+| 1 | General error, also `incompatible_voice` or not sufficient memory for an engine | Read the message. Select a voice that the engine can speak. If the message has "free memory to load the", "insufficient memory" or "insufficient available memory", tell the user to close other apps or to select "Efficient". |
 | 2 | Vois Studio is not open | Tell the user to open Vois Studio. |
 | 3 | Arguments that are not correct, or a delete with no `--force` | Correct the command. Get approval before you add `--force`. |
 | 4 | Not found | Get the ID again from a list command. |
@@ -255,7 +255,7 @@ vois-cli export with-profile --input "/Users/me/audio/episode.wav" \
 | 8 | The quota is full | Stop. Tell the user. |
 | 9 | Timeout | Vois Studio did not answer. Wait, then try one time. |
 | 10 | The Sonic queue is full | Wait a short time, then try again. |
-| 11 | Not sufficient memory for the engine | Tell the user to close other apps, or use a smaller engine. Use the exit code. Do not compare the text of the message, because Vois Studio 2.7.0 changes it. |
+| 11 | Not sufficient memory to start Sonic (`speak`, `tts generate --engine sonic`) | Tell the user to close other apps. Then try again one time. |
 | 12 | The model download fails | Make sure that there is a connection. Get approval before you download again. |
 | 13 | The engine package is not available at this time | Use a different engine. Tell the user. |
 | 64 | A flag is not correct, `language_uncertain` or `audio_too_short` | Correct the flags, add `--language`, or make the audio longer. |

@@ -150,7 +150,7 @@ In Vois Studio 2.7.0 and after, Omni and Craft must have approximately this quan
 | Craft, "Efficient" | 4 GiB | 5 GiB |
 
 If the user does not select a quality, Vois Studio uses "High quality" on a computer with 24 GiB of memory or more. On a computer with less memory, it uses "Efficient". Before 2.7.0, Craft used approximately 9 GB of memory on a Mac and 11 GB on Windows.
-If there is not sufficient memory, the task stops with exit code 11. Vois Studio does not use a different engine.
+If there is not sufficient memory for Omni or Craft, the command stops with exit code 1. The message has "free memory to load the". Exit code 11 is only for Sonic. Vois Studio does not use a different engine.
 
 ## Selected engine and loaded engine
 

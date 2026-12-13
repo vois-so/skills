@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, Node.js 18+, and ffmpeg (optional).
 metadata:
   author: vois-so
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Explainer voiceover with Vois Studio
@@ -177,7 +177,8 @@ To move scenes one by one, use the WAVs in `voiceover/scenes/` with the `start` 
 | 7 | The plan does not include this | Omni and Craft are on Pro. Show `purchase_url` and stop |
 | 8 | Quota | Show `purchase_url` and stop |
 | 9 or 10 | Busy | The script tries again. If it stops, wait and start it again |
-| 11 | Not sufficient memory | Close other apps, or use `expressive` or `fast` |
+| 1, and the message has "free memory to load the" | Not sufficient memory for the engine | Close other apps, or use `expressive` or `fast` |
+| 11 | Not sufficient memory to start Sonic | Close other apps. Then try again one time |
 
 If ffmpeg is not on the computer, the script uses its built-in joiner and the narration track is 24 kHz. This is correct for all editors in this skill. To get 48 kHz, install ffmpeg (macOS: `brew install ffmpeg`, Windows: `winget install Gyan.FFmpeg`) and start the script again. It does not render again.
 

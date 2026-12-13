@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+ for the render script.
 metadata:
   author: vois-so
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Voice direction
@@ -207,7 +207,7 @@ Tell the user that Omni and Craft are on Pro. Show the `purchase_url`. Do not bu
 | 4 | The voice ID is not in the voice list. | Get the list with `vois-cli voice list --engine omni --format json`. |
 | 5 | The generation did not complete. | Make the line shorter. Try again one time. |
 | 7 | The plan does not include Omni or Craft. | Use "Plans without Omni and Craft". Show the `purchase_url`. |
-| 11 | The computer does not have sufficient free memory. | Close other apps. Or tell the user to set "Model quality" to "Efficient" in Settings > Quality of Vois Studio. |
+| 1, and the message has "free memory to load the" | The computer does not have sufficient free memory for Omni or Craft. | Close other apps. Or tell the user to set "Model quality" to "Efficient" in Settings > Quality of Vois Studio. |
 | 12 or 13 | The engine did not download, or it is not available at this time. | Download it with `vois-cli model download --model omni` (or `craft`). |
 | 64 | Vois Studio cannot identify the language. | Give `--language` with a language name. |
 

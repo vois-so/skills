@@ -5,7 +5,7 @@ license: MIT
 compatibility: Vois Studio on an Apple Silicon Mac or Windows, vois-cli, and Node.js 18+.
 metadata:
   author: vois-so
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Faceless Short with Vois Studio
@@ -184,7 +184,8 @@ You cannot hear the audio. Tell the user to listen to `short.wav`. Get their app
 | 7 | The plan does not include this | Omni and Craft are on Pro. Show `purchase_url` and stop |
 | 8 | Quota | Show `purchase_url` and stop |
 | 9 or 10 | Busy | The script tries again. If it stops, wait and start it again |
-| 11 | Not sufficient memory | Close other apps, or use `expressive` or `fast` |
+| 1, and the message has "free memory to load the" | Not sufficient memory for the engine | Close other apps, or use `expressive` or `fast` |
+| 11 | Not sufficient memory to start Sonic | Close other apps. Then try again one time |
 
 ## Rules
 

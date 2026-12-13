@@ -77,12 +77,18 @@ export const ADVICE = {
   8: 'Quota exceeded. Show the purchase_url from "vois-cli status --format json" to the user.',
   9: 'Vois Studio did not answer in time. Check that it responds, then run the command again.',
   10: 'The Sonic queue is full. Wait a few seconds, then run the command again.',
-  11: 'Not enough free memory for this engine. Close other apps, or pick Fast or Expressive.',
+  11: 'Not sufficient free memory to start Sonic. Close other apps.',
   12: 'The model download failed. Check the internet connection, then: vois-cli model download --model <engine>',
   13: 'The model package is not available to download yet. Pick another engine.',
   64: 'Usage error, or the language is not clear. Pass --language (for example English).',
   130: 'Cancelled.',
 };
+
+// A memory refusal of an engine other than Sonic, and of Sonic outside the Sonic queue, exits 1
+// (-32603). Its message has "free memory to load the" (also before 2.7.0), or "insufficient memory"
+// for Fast, Expressive and Multilingual in "model switch". Exit 11 is only for Sonic.
+export const MEMORY_TEXT = /free memory to load the|insufficient (available )?memory|not enough system memory/i;
+export const MEMORY_HELP = 'Not sufficient free memory for this engine. Close other apps, or pick Fast or Expressive.';
 
 // The repository name in the tags of the vois.so links.
 const UTM = 'utm_source=github&utm_medium=skills&utm_campaign=oss';
@@ -128,7 +134,8 @@ export function accessHelp(s, license = null) {
 export function cliFailure(what, r) {
   const reason = r.error?.data?.reason;
   const why = reason ? ` (${reason})` : '';
-  const help = reason === 'plan_unconfirmed' ? PLAN_UNCONFIRMED : ADVICE[r.code] || 'Read the message above.';
+  const memory = r.code === 1 && MEMORY_TEXT.test(r.message || '');
+  const help = reason === 'plan_unconfirmed' ? PLAN_UNCONFIRMED : memory ? MEMORY_HELP : ADVICE[r.code] || 'Read the message above.';
   return new VoisError(`vois-cli ${what} failed with exit ${r.code}${why}: ${r.message}\n  What to do: ${help}`, r.code);
 }
 
