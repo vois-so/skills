@@ -56,7 +56,7 @@ vois-cli tts generate --engine <id> --voice <id> --language <name> \
 | `-t`, `--text` | text, or `-` | `-` reads stdin. Text on stdin also operates without `--text`. |
 | `-v`, `--voice` | a voice ID | Default: `VOIS_VOICE`, then `cli.toml`. Sonic uses `sonic_cedar` if there is no Sonic voice. |
 | `-o`, `--output` | a path, or `-` | This flag is necessary. `-` writes the WAV bytes to stdout. |
-| `-s`, `--speed` | 0.5 to 2.0 | Default 1.0. In 2.7.0 and after, the audio keeps the pitch of the voice at all speeds. For a speed that is not 1.0, Vois Studio 2.7.0 does not use audio that a previous version keeps. It generates the audio again. |
+| `-s`, `--speed` | 0.5 to 2.0 | Default 1.0. In 2.7.0 and after, Expressive, Multilingual, Omni and Craft keep the pitch of the voice at a speed that is not 1.0. For these engines and a speed that is not 1.0, Vois Studio 2.7.0 does not use audio that a previous version keeps. It generates the audio again. Sonic and Fast do not change. |
 | `-q`, `--quality` | an engine ID | A preference only. Default `expressive`. |
 | `--engine` | an engine ID | The engine for this task. Use it each time. |
 | `-l`, `--language` | a name or `auto` | Default `auto`. Give the language each time. |

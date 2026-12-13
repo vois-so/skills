@@ -76,7 +76,7 @@ else if (duration < 10 || duration > 15) add("WARN", "length", `${duration.toFix
 else add("PASS", "length", `${duration.toFixed(1)} s`);
 
 const rate = Number(a.sample_rate);
-if (rate > 768000) add("FAIL", "sample rate", `${rate} Hz; Vois Studio accepts 768 kHz or lower, convert the file to 48 kHz`);
+if (rate > 768000) add("FAIL", "sample rate", `${rate} Hz; Vois Studio accepts 768 kHz or lower. Change the sample rate of the file to 48 kHz`);
 else if (rate > 0) add("PASS", "sample rate", `${rate} Hz`);
 
 if (peak >= -0.1) add("FAIL", "clipping", `peak ${peak.toFixed(1)} dBFS; record again with a lower input level`);
